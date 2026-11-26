@@ -5,6 +5,8 @@ import { heroSlides } from '../data/productos';
 import HeroSlider from '../components/HeroSlider';
 // El catálogo de la renovación de 2026 (barra de filtros fija, tarjetas nuevas): la dueña pidió la web de antes salvo esto.
 import Catalogo from '../sections/inicio/Catalogo';
+// Black Friday 2026 (26 al 28-nov): solo existe dentro de sus fechas (asistente/src/lib/promo.js).
+import BlackFriday from '../components/BlackFriday';
 
 /**
  * Home — Página de inicio (/)
@@ -66,6 +68,16 @@ export default function Home({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, key]);
 
+  // ?black-friday (el botón del mensaje del asistente): baja a la sección del Black Friday, cuando ya se pintó.
+  useEffect(() => {
+    if (!new URLSearchParams(search).has('black-friday')) return undefined;
+    const espera = setTimeout(() => {
+      const seccion = document.getElementById('black-friday');
+      if (seccion) seccion.scrollIntoView({ behavior: 'smooth' });
+    }, 350);
+    return () => clearTimeout(espera);
+  }, [search, key]);
+
   return (
     <>
       {/* ── 1. Hero Slider ──────────────────────────────────────────── */}
@@ -74,6 +86,9 @@ export default function Home({
         onAddToCart={add}
         setCategoria={setCategoria}
       />
+
+      {/* ── Black Friday (26 al 28-nov), solo en sus fechas ─────────── */}
+      <BlackFriday onVerCatalogo={() => { if (catalogRef.current) catalogRef.current.scrollIntoView({ behavior: 'smooth' }); }} />
 
       {/* ── 2. Catálogo (el de la renovación de 2026) ───────────────── */}
       <Catalogo

@@ -195,7 +195,7 @@ function leerMonto(texto) {
 // piezas en stock». Por palabras enteras: «por ahora», «antes de fabricarla» o «elegantes» no hablan de la promo; «antes
 // REF 520, ahora REF 420» sí, porque es como lo escriben la ficha y lineaPrecio.
 const montosDePromo = new Set(montosDeLaPromo());
-const HABLA_DE_LA_PROMO = /\b(ofertas?|promos?|promoci[oó]n(es)?|promocional(es)?|descuentos?|rebajas?|rebajad[oa]s?|stock|copetes?|en vez de)\b|\b(antes|ahora)\s*:?\s*((de|a|en)\s+)?REF\b/i;
+const HABLA_DE_LA_PROMO = /\b(ofertas?|promos?|promoci[oó]n(es)?|promocional(es)?|descuentos?|rebajas?|rebajad[oa]s?|stock|copetes?|black\s*friday|en vez de)\b|\b(antes|ahora)\s*:?\s*((de|a|en)\s+)?REF\b/i;
 // Una oración termina en ! ? ; o un salto de línea, o en un punto que no va seguido de un dígito («REF 1.125» no se parte).
 const FIN_DE_ORACION = /[!?;\n]|\.(?!\d)/g;
 
@@ -270,7 +270,8 @@ export function montosInventados(texto, { ids = [], delCliente = [] } = {}) {
       || /(descuento|rebaja)\s+(de|del)\s*((un|el|hasta)\s+)?$/i.test(antes);
     const delAnticipo = porcentajesValidos.includes(n) && !deCashea
       && (/anticipo|ap[aá]rt|abono/i.test(cerca) ? !pegadoADescuento : !/descuento|promoci|rebaja|oferta|\boff\b/i.test(cerca));
-    const deLaPromo = Boolean(promo) && n === promo.hasta && !deCashea;
+    // Los de la promo vigente: el «hasta 20 %» de la de stock; el 30 % y el 15 % del Black Friday.
+    const deLaPromo = Boolean(promo) && promo.porcentajes.includes(n) && !deCashea;
     if (!delAnticipo && !deLaPromo) malos.push(m[0]);
   }
   return [...new Set(malos)];

@@ -4,7 +4,7 @@
  */
 import { createHmac } from 'node:crypto';
 import { configurar } from '../src/lib/config.js';
-import { PROMO } from '../src/lib/promo.js';
+import { PROMO, promoEnFechas } from '../src/lib/promo.js';
 
 export const SECRETO_WA = 'secreto-wa';
 export const SECRETO_IG = 'secreto-ig';
@@ -18,11 +18,13 @@ configurar({
 });
 
 /**
- * Las pruebas que solo tienen sentido con una promoción vigente (lib/promo.js → VIGENTE) se saltan cuando no la hay, con
- * el motivo a la vista; las de «sin promo», al revés. Así quedan listas para la próxima promo.
+ * Las pruebas de la promo de piezas en stock (la de octubre: sus piezas, copetes y catálogo de ofertas) se saltan cuando
+ * la promo vigente no es de ese tipo; las de «sin promo», cuando hay una; las del Black Friday, fuera de sus fechas. Con
+ * el motivo a la vista: así quedan listas para la próxima promo.
  */
-export const SIN_PROMO = !PROMO && 'sin promoción vigente (lib/promo.js)';
+export const SIN_PROMO = !(PROMO && PROMO.tipo === 'stock') && 'sin promoción de piezas en stock vigente (lib/promo.js)';
 export const CON_PROMO = Boolean(PROMO) && 'hay una promoción vigente (lib/promo.js)';
+export const SIN_BLACK_FRIDAY = !(PROMO && PROMO.tipo === 'black-friday' && promoEnFechas(PROMO)) && 'fuera de las fechas del Black Friday (lib/promo.js)';
 
 /** El texto que mandó el asistente a Instagram, sin el espacio y la marca invisible del final (instagram.js → MARCA). */
 export const sinMarca = (texto) => (typeof texto === 'string' ? texto.replace(/ ?\u2063$/, '') : texto);

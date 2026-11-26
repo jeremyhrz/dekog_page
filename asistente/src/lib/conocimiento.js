@@ -143,7 +143,9 @@ export const politicas = [
   'Formas de pago: Pago Móvil, transferencia, Zelle, Zinli, Banesco Panamá, Binance, efectivo en dólares o divisas, Visa, Mastercard y Cashea. Las tarjetas se nombran siempre por su marca (Visa y Mastercard), nunca como «tarjetas de crédito». Los datos para pagar los da una asesora.',
   'El precio en REF es el mismo con cualquier forma de pago, salvo Cashea: la app de Cashea solo trabaja con la tasa BCV del dólar, así que el monto se ajusta de la tasa BCV del euro a la del dólar. Con Cashea, la inicial y las cuotas dependen del nivel de cada usuario y las indica la propia app.',
   'Anticipo: con el 50 % se empieza a fabricar el pedido; si el modelo está en stock, con el 50 % se aparta.',
-  PROMO
+  PROMO?.tipo === 'black-friday'
+    ? `Descuentos y promociones: es Black Friday en Dekog ${PROMO.cierre} (ver PROMOCIÓN VIGENTE): ${PROMO.stock} % off en todo el stock y en los best seller, y ${PROMO.personalizado} % off en pedidos personalizados (lo que se fabrica a pedido). No hay otros descuentos, y después del sábado 28 vuelven los precios normales.`
+    : PROMO
     ? `Descuentos y promociones: hay una promoción vigente, ${PROMO.titulo.toLowerCase()}: piezas ya fabricadas, en la medida, el color y la tela que se indican, hasta agotar existencia (ver PROMOCIÓN VIGENTE). Fuera de esas piezas no hay otros descuentos: lo demás se fabrica a pedido al precio del catálogo.`
     : 'Descuentos y promociones: por ahora no hay ninguna vigente. La de mobiliario en stock ya terminó: si un cliente la menciona o pregunta por ella, dile con amabilidad que ya terminó (sin nombrar porcentajes) y ofrécele los modelos al precio del catálogo. Cuando haya otra, se anuncia por las redes sociales de Dekog (Instagram @dekog.home).',
   'Fabricación de camas, sofás y mesas: unos 15 días hábiles; una mesa de noche personalizada, unos 20 días hábiles. Si es urgente, una asesora consulta la disponibilidad: se puede llegar a entregar en 3 días.',

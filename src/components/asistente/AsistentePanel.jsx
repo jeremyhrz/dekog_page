@@ -6,7 +6,7 @@ import { AvatarDekog } from './LogoDekog';
 import { CLAVE, Cabecera, IconoWhatsapp, nuevoId } from './comun';
 import { LINEAS_WHATSAPP, lineaWhatsapp, propsWhatsapp, textoDeEnlace } from '../../utils/whatsapp';
 import { NOTA_FOTO, saludoInicial } from '../../../asistente/src/lib/negocio.js';
-import { PROMO } from '../../../asistente/src/lib/promo.js';
+import { PROMO, promoEnFechas } from '../../../asistente/src/lib/promo.js';
 import { ErrorDelAsistente, pedirAlAsistente } from './red';
 import './asistente.css';
 
@@ -181,11 +181,21 @@ function TarjetaPromo() {
       <img src={PROMO.imagenWeb} alt={PROMO.titulo} width={720} height={720} loading="lazy" decoding="async"
         className="block h-auto w-[248px] max-w-full bg-[#15120f] sm:w-[260px]" />
       <div className="w-[248px] max-w-full px-4 pb-3.5 pt-3 sm:w-[260px]">
-        <p className="text-[14.5px] font-semibold leading-snug text-neutral-900 sm:text-[14px]">🏷️ {PROMO.titulo}</p>
-        <p className="mt-1 text-[13px] leading-snug text-neutral-600 sm:text-[12.5px]">Camas ya fabricadas, a precio especial y hasta agotar existencia.</p>
-        <a href={PROMO.enlace} target="_blank" rel="noopener noreferrer"
+        {PROMO.tipo === 'black-friday' ? (
+          <>
+            <p className="text-[14.5px] font-semibold leading-snug text-neutral-900 sm:text-[14px]">🖤 ¡Es Black Friday en Dekog!</p>
+            <p className="mt-1 text-[13px] leading-snug text-neutral-600 sm:text-[12.5px]"><b className="text-neutral-900">{PROMO.stock} % off</b> en todo el stock y los best seller, y <b className="text-neutral-900">{PROMO.personalizado} % off</b> en pedidos a tu medida. Solo {PROMO.cierre}.</p>
+          </>
+        ) : (
+          <>
+            <p className="text-[14.5px] font-semibold leading-snug text-neutral-900 sm:text-[14px]">🏷️ {PROMO.titulo}</p>
+            <p className="mt-1 text-[13px] leading-snug text-neutral-600 sm:text-[12.5px]">Camas ya fabricadas, a precio especial y hasta agotar existencia.</p>
+          </>
+        )}
+        {/* El Black Friday está en esta misma web (la sección de la portada): se abre aquí, no en otra pestaña. */}
+        <a {...(PROMO.tipo === 'black-friday' ? { href: '/?black-friday' } : { href: PROMO.enlace, target: '_blank', rel: 'noopener noreferrer' })}
           className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-black px-4 text-[13.5px] font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2">
-          Ver las ofertas
+          {PROMO.boton}
           <ChevronRight size={16} aria-hidden="true" />
         </a>
       </div>
@@ -788,7 +798,7 @@ export default function AsistentePanel({ abierto, onCerrar, pantallaCompleta, ma
               {BIENVENIDA}
             </div>
             {/* Con la bienvenida, la promo (pedido de la dueña, 21-oct: también en WhatsApp e Instagram). */}
-            {PROMO && <TarjetaPromo />}
+            {PROMO && promoEnFechas(PROMO) && <TarjetaPromo />}
           </motion.div>
 
           {items.map((m, i) => {

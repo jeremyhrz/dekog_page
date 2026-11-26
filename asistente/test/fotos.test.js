@@ -147,8 +147,8 @@ test('WhatsApp e Instagram: toda foto que sale es la copia JPEG de public/wa, nu
   for (const [donde, url] of fotos) revisarFoto(url, donde);
   assert.ok(fotos.some(([, url]) => url === `${SITIO}/wa/muebles/doha.jpg`));
   if (PROMO) {
-    assert.ok(fotos.some(([donde, url]) => donde === 'WhatsApp: cabecera del botón' && url === `${SITIO}/promo/promo-stock.jpg`));
-    assert.ok(fotos.some(([donde, url]) => donde === 'Instagram: imagen' && url === `${SITIO}/promo/promo-stock.jpg`));
+    assert.ok(fotos.some(([donde, url]) => donde === 'WhatsApp: cabecera del botón' && url === PROMO.imagen));
+    assert.ok(fotos.some(([donde, url]) => donde === 'Instagram: imagen' && url === PROMO.imagen));
   } else assert.ok(!fotos.some(([, url]) => url.includes('/promo/')));
   for (const crudo of crudos) assert.doesNotMatch(crudo, /dekog\.net\/(muebles|mesas)\/|\.png/i);
 });

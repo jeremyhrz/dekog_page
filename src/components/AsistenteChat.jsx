@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { MarcaD } from './asistente/LogoDekog';
 import { CLAVE, Cabecera, IconoWhatsapp } from './asistente/comun';
 import { propsWhatsapp } from '../utils/whatsapp';
-import { PROMO } from '../../asistente/src/lib/promo.js';
+import { PROMO, promoEnFechas } from '../../asistente/src/lib/promo.js';
 
 /**
  * AsistenteChat — botón flotante del asistente con IA de Dekog (esquina inferior derecha), su saludo
@@ -35,9 +35,12 @@ const precargar = () => { cargarPanel().catch(() => {}); };
 
 // Saludo: una vez por visita, a los 7 s, con un texto según la página (en /contacto no: tiene su formulario). En el
 // inicio y en Home, mientras haya promo (asistente/src/lib/promo.js), la anuncia.
+const BLACK_FRIDAY = PROMO && PROMO.tipo === 'black-friday' && promoEnFechas(PROMO);
 const SALUDOS = {
-  '/': PROMO ? `¡Hola! 👋 ${PROMO.titulo} 🏷️ ¿Te ayudo a encontrar la tuya?` : '¡Hola! 👋 ¿Buscas algo para tu espacio? Te ayudo con modelos y precios.',
-  '/home': PROMO ? `${PROMO.titulo} 🏷️ Te digo modelos y precios en REF y Bs al instante.` : '¿Sofá, cama o mesa? Te digo modelos y precios en REF y Bs al instante.',
+  '/': BLACK_FRIDAY ? `🖤 ¡Es Black Friday en Dekog! ${PROMO.stock} % off en el stock y ${PROMO.personalizado} % en pedidos a tu medida, solo hasta el sábado. ¿Te ayudo a elegir?`
+    : PROMO ? `¡Hola! 👋 ${PROMO.titulo} 🏷️ ¿Te ayudo a encontrar la tuya?` : '¡Hola! 👋 ¿Buscas algo para tu espacio? Te ayudo con modelos y precios.',
+  '/home': BLACK_FRIDAY ? `🖤 Black Friday: hasta ${PROMO.stock} % off, solo hasta el sábado. Te digo modelos y precios al instante.`
+    : PROMO ? `${PROMO.titulo} 🏷️ Te digo modelos y precios en REF y Bs al instante.` : '¿Sofá, cama o mesa? Te digo modelos y precios en REF y Bs al instante.',
   '/arquitectura': '¿Tienes un proyecto en mente? Te ayudo a cotizarlo.',
   '/servicios': '¿Tienes un proyecto en mente? Te ayudo a cotizarlo.',
   '/proyectos': '¿Te gustó algún proyecto? Te ayudo a cotizar el tuyo.',

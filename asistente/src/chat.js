@@ -515,7 +515,7 @@ export async function pensar(entrada, canal = 'web', { yaSaludo = false, imagen 
   if (promo && !salida.emergencia && !respuesta.includes(promo.enlace) && (otraVezElUltimo
     || ((pideOfertas(ultimoCompleto) || CATALOGO_DE_OFERTAS.test(respuesta))
       && (!yaDicho(promo.enlace) || loPideOtraVez || (!vitrina && anunciaElEnlace(respuesta)))))) {
-    respuesta += `\n\n🏷️ Catálogo de ofertas:\n${promo.enlace}`;
+    respuesta += `\n\n${promo.nombreEnlace}:\n${promo.enlace}`;
   }
   if ((productos.length || vitrina) && !tasa) {
     respuesta += '\n\n(Nota: ahora mismo no pude consultar la tasa BCV, así que el monto en bolívares te lo confirma una asesora.)';

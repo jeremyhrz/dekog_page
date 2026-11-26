@@ -198,8 +198,8 @@ test('Alta Gama: el precio de la cama dicho después del box («trae su box incl
   const r = await pensar(cliente('¿La Sydney queen trae box?'), 'whatsapp');
   assert.equal(pedidos.length, 1);
   assert.equal(r.respuesta, respuesta);
-  // Con la promo, el precio de su pieza en stock tampoco es un recargo (sin promo vigente, esa pieza no existe).
-  if (!PROMO) return;
+  // Con la promo de stock, el precio de su pieza en stock tampoco es un recargo (sin ella, esa pieza no existe).
+  if (PROMO?.tipo !== 'stock') return;
   delete config.PROMO;
   assert.ok(!altaGama('La Bali Queen en stock trae su box incluido y cuesta REF 790 (antes REF 990).', 6));
   assert.ok(altaGama('La Bali Queen en stock trae su box incluido y cuesta REF 790 (antes REF 990), y el box nube suma REF 150.', 6));
