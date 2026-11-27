@@ -16,7 +16,7 @@
  * El número y el nombre del cliente nunca se envían a la IA.
  */
 import { config } from '../lib/config.js';
-import { pensar, ocultarDatosPersonales, enlaceWhatsapp } from '../chat.js';
+import { pensar, ocultarDatosPersonales, enlaceWhatsapp, esSoloSaludo } from '../chat.js';
 import { guardarCliente } from '../lib/hoja.js';
 import { NOTA_FOTO, asesorasDirectas } from '../lib/negocio.js';
 import { tasaBcv } from '../lib/bcv.js';
@@ -255,11 +255,14 @@ const promoMandada = new Set(); // en esta instancia: dos mensajes seguidos del 
  */
 async function enviarPromoSiToca(env, vuelta, base, clave, estado) {
   const promo = promoActiva();
-  if (!promo || estado.promoVista === promo.id) return;
-  estado.promoVista = promo.id;
-  const marca = `${clave}|${promo.id}`;
+  // Una vez por promo y por visita (ver VISITA_NUEVA_MS): «black-friday-2026@<cuándo empezó la visita>». En la visita en
+  // la que la vio por primera vez (o en una memoria de antes del 27-nov), solo el id, como antes.
+  const vista = estado.visita ? `${promo?.id}@${estado.visita}` : promo?.id;
+  if (!promo || estado.promoVista === vista) return;
+  estado.promoVista = vista;
+  const marca = `${clave}|${vista}`;
   // Otra vuelta del mismo cliente pudo mandarla hace un instante: se mira la memoria justo antes.
-  if (promoMandada.has(marca) || (await cargarEstado(env.CONVERSACIONES, clave)).promoVista === promo.id) return;
+  if (promoMandada.has(marca) || (await cargarEstado(env.CONVERSACIONES, clave)).promoVista === vista) return;
   promoMandada.add(marca);
   if (promoMandada.size > 500) promoMandada.delete(promoMandada.values().next().value);
   if (await enviar(vuelta, { ...base, ...promoParaWhatsapp(promo) })) return;
@@ -329,6 +332,36 @@ const PLAZO_HOJA_MS = 27000;
 // La hoja solo manda el correo con las filas NUEVAS (y conserva la fecha del primer contacto): pasados 7 días, lo nuevo de
 // un cliente va en otra fila.
 const SIETE_DIAS_MS = 7 * 24 * 3600 * 1000;
+
+/*
+ * Una VISITA nueva: el cliente vuelve después de 6 horas, o después de 1 hora con un saludo suelto («hola»). Entonces la
+ * IA solo ve lo de esta visita (27-nov: tras borrar el chat, un «hola» trajo de vuelta un pase a la asesora por Cashea de
+ * otra conversación), el saludo vuelve a ser el de la dueña y la promo se le muestra otra vez, una vez por visita. El
+ * primer mensaje de la visita lleva `visita` (cuándo empezó); lo de antes queda en la memoria, para la hoja.
+ */
+const VISITA_NUEVA_MS = 6 * 3600 * 1000;
+const VISITA_NUEVA_SALUDO_MS = 3600 * 1000;
+
+/** Los mensajes de la visita de ahora (desde el último que la empezó), sin la marca: a la IA solo le llegan rol y texto. */
+export function deLaVisita(mensajes) {
+  let desde = 0;
+  for (let i = mensajes.length - 1; i >= 0; i--) {
+    if (mensajes[i].visita) {
+      desde = i;
+      break;
+    }
+  }
+  return mensajes.slice(desde).map(({ role, content }) => ({ role, content }));
+}
+
+/** ¿Empieza una visita nueva? `ultimo`: cuándo escribió por última vez. Las memorias de antes del 27-nov no lo tienen:
+ * entonces, si su último mensaje fue de otro día o si ahora solo saluda (no se sabe hace cuánto escribió). */
+export function empiezaVisita(estado, texto, ahora, hoy) {
+  if (!estado.mensajes.length) return false;
+  if (!estado.ultimo) return Boolean(estado.hoy?.fecha && estado.hoy.fecha !== hoy) || esSoloSaludo(texto);
+  const pausa = ahora - estado.ultimo;
+  return pausa >= VISITA_NUEVA_MS || (pausa >= VISITA_NUEVA_SALUDO_MS && esSoloSaludo(texto));
+}
 
 /**
  * Elige la fila de este cliente en la hoja (estado.filaHoja): la suya mientras tenga menos de 7 días; si no tiene, o ya es
@@ -404,6 +437,10 @@ async function procesar(valor, mensaje, env, vuelta) {
 
   // Tope por cliente y por día: pasado el tope, UN aviso con la asesora y luego silencio (sin escribir en KV).
   const hoy = hoyCaracas();
+  const ahora = Date.now();
+  const vuelve = empiezaVisita(estado, textoDe(mensaje).trim(), ahora, hoy);
+  if (vuelve) estado.visita = ahora;
+  estado.ultimo = ahora;
   if (estado.hoy?.fecha !== hoy) estado.hoy = { fecha: hoy, n: 0, avisado: false };
   estado.hoy.n += 1;
   if (estado.hoy.n > topeDiario()) {
@@ -488,7 +525,8 @@ async function procesar(valor, mensaje, env, vuelta) {
 
   const escrito = ocultarDatosPersonales(texto);
   const nota = imagen ? NOTA_FOTO : NOTA_SIN_VER[mensaje.type] ?? '';
-  estado.mensajes.push({ role: 'user', content: [nota, escrito].filter(Boolean).join(' ') });
+  estado.mensajes.push({ role: 'user', content: [nota, escrito].filter(Boolean).join(' '), ...(vuelve ? { visita: ahora } : {}) });
+  const visita = deLaVisita(estado.mensajes);
 
   // Tocó una fila de la vitrina: se responde SIN IA (al instante y sin gastar Gemini), con UN mensaje.
   if (eleccion?.tipo === 'producto') {
@@ -511,12 +549,12 @@ async function procesar(valor, mensaje, env, vuelta) {
     return;
   }
 
-  const r = await pensar(estado.mensajes, 'whatsapp', { imagen, kv: env.CONVERSACIONES, hasta: t0 + PLAZO_IA_MS });
+  const r = await pensar(visita, 'whatsapp', { imagen, kv: env.CONVERSACIONES, hasta: t0 + PLAZO_IA_MS });
   // Sin número (solo su BSUID), si la IA le ofrece que lo contacten, el pase a las dos asesoras con lo que le interesa ya
   // escrito, para que les escriba él, y sin esa promesa (también cuando además deriva: nadie puede escribirle).
   const sinNumero = !mensaje.from && Boolean(r.formulario || r.whatsapp);
   const pase = r.whatsapp ?? (sinNumero ? enlaceWhatsapp('home', r.interes || estado.interes, 'whatsapp') : null);
-  const respuesta = presentarse(sinNumero ? sinPromesaDeContacto(r.respuesta) : r.respuesta, estado.mensajes.length === 1);
+  const respuesta = presentarse(sinNumero ? sinPromesaDeContacto(r.respuesta) : r.respuesta, visita.length === 1);
   // Pidió ver una categoría: UNA lista (la foto va cuando elige un modelo). Si en la misma respuesta pasa a una asesora,
   // sus enlaces van dentro de la lista: la vitrina nunca se descarta (antes salía solo el pase, con un texto que pedía
   // tocar un «Ver modelos» que no llegaba).

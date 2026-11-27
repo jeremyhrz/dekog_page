@@ -11,7 +11,7 @@ import { kvConLimite } from './kv-limite.js';
 import { config } from '../src/lib/config.js';
 import { whatsappPost, textoConCola } from '../src/canales/whatsapp.js';
 import { olvidarEnCurso } from '../src/canales/memoria.js';
-import { catalogosPdf } from '../src/lib/negocio.js';
+import { catalogosPdf, saludoWhatsapp } from '../src/lib/negocio.js';
 import { PROMO } from '../src/lib/promo.js';
 
 const HOJA = { HOJA_URL: 'https://hoja.falsa', HOJA_SECRETO: 'clave-hoja' };
@@ -20,6 +20,9 @@ let meta;
 let salidaIa; // lo que «responde» el Gemini falso (ver conIa)
 let pasos; // lo que salió, en orden: cada mensaje que Meta aceptó y cada fila de la hoja
 let filasHoja;
+let pedidoIa; // el último cuerpo que se le mandó a Gemini
+/** Solo la conversación que vio la IA (sin las instrucciones, que también nombran Cashea como forma de pago). */
+const conversacionIa = () => JSON.stringify(JSON.parse(pedidoIa).contents);
 
 /** Meta falso, la hoja de clientes y Gemini, todo dentro del proceso. */
 function usar(opciones) {
@@ -29,6 +32,7 @@ function usar(opciones) {
   globalThis.fetch = async (url, o = {}) => {
     const u = String(url);
     if (u.includes('generativelanguage.googleapis.com')) {
+      pedidoIa = String(o.body ?? '');
       return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(salidaIa) }] } }] }));
     }
     if (u.startsWith('https://hoja.falsa')) {
@@ -583,4 +587,75 @@ test('Black Friday: el primer mensaje de un cliente es el del Black Friday (flye
 test('Black Friday: con PROMO=no (el interruptor del Worker) no sale el mensaje', { skip: SIN_BLACK_FRIDAY }, async () => {
   await wa(textoWa('Hola'), '584140000303');
   assert.deepEqual(mensajesWa().map((m) => m.interactive?.type ?? m.type), ['text']);
+});
+
+// ── Visitas: el cliente que vuelve después de unas horas (27-nov) ──────────────────────────────────────────────────
+
+/** Un cliente que ya habló con el asistente (pase a la asesora por Cashea) y ya vio el Black Friday, hace `horas` horas. */
+async function clienteQueVuelve(tel, horas, { conUltimo = true } = {}) {
+  const hace = Date.now() - horas * 3600 * 1000;
+  const fecha = new Date(hace - 4 * 3600 * 1000).toISOString().slice(0, 10);
+  await env.CONVERSACIONES.put(`wa:PHONE123:${tel}`, JSON.stringify({
+    mensajes: [
+      { role: 'user', content: 'Quiero la Toronto Queen y pagarla con Cashea' },
+      { role: 'assistant', content: 'Una de nuestras asesoras te escribirá muy pronto para coordinar tu compra con Cashea.' },
+    ],
+    procesados: [], promoVista: PROMO?.id ?? '', hoy: { fecha, n: 2, avisado: false }, interes: 'Toronto Queen con Cashea',
+    ...(conUltimo ? { ultimo: hace } : {}),
+  }));
+}
+
+test('Visitas: vuelve a las 7 horas con «hola» → el Black Friday otra vez y el saludo de la dueña, sin retomar lo de antes', { skip: SIN_BLACK_FRIDAY }, async () => {
+  delete config.PROMO;
+  await clienteQueVuelve('584140000401', 7);
+  await wa(textoWa('hola'), '584140000401');
+  const [promo, saludo] = mensajesWa();
+  assert.equal(mensajesWa().length, 2);
+  assert.equal(promo.interactive?.type, 'cta_url'); // el Black Friday, de nuevo y primero
+  assert.equal(saludo.text.body, saludoWhatsapp); // el saludo de siempre, sin IA ni «Cashea»
+  const estado = await estadoWa('584140000401');
+  assert.ok(estado.visita > 0 && estado.promoVista === `${PROMO.id}@${estado.visita}`);
+  assert.equal(estado.mensajes.length, 4); // lo de antes queda en la memoria (para la hoja), pero la IA no lo ve
+  // Sigue la visita: a la IA solo le llega lo de hoy, y el Black Friday no se repite.
+  conIa({ respuesta: 'La Toronto Queen cuesta REF 550.', productos: [] });
+  await wa(textoWa('¿Cuánto cuesta la Toronto queen?'), '584140000401');
+  assert.ok(conversacionIa().includes('Toronto queen') && !conversacionIa().includes('Cashea'), 'la IA vio la conversación vieja');
+  assert.equal(mensajesWa().filter((m) => m.interactive?.type === 'cta_url').length, 1);
+});
+
+test('Visitas: a la media hora no es una visita nueva (la IA sigue la conversación; el Black Friday no se repite)', { skip: SIN_BLACK_FRIDAY }, async () => {
+  delete config.PROMO;
+  await clienteQueVuelve('584140000402', 0.5);
+  conIa({ respuesta: '¡Hola de nuevo! Tu asesora ya tiene tu pedido.', productos: [] });
+  await wa(textoWa('hola'), '584140000402');
+  assert.deepEqual(mensajesWa().map((m) => m.interactive?.type ?? m.type), ['text']);
+  assert.ok(conversacionIa().includes('Cashea'));
+  assert.ok(!(await estadoWa('584140000402')).visita);
+});
+
+test('Visitas: a las 2 horas, un saludo suelto empieza visita; una pregunta no', { skip: SIN_BLACK_FRIDAY }, async () => {
+  delete config.PROMO;
+  await clienteQueVuelve('584140000403', 2);
+  await clienteQueVuelve('584140000404', 2);
+  conIa({ respuesta: 'Te cuento.', productos: [] });
+  await wa(textoWa('Buenas tardes'), '584140000403');
+  await wa(textoWa('¿y el envío a Maracay?'), '584140000404');
+  assert.ok((await estadoWa('584140000403')).visita > 0);
+  assert.ok(!(await estadoWa('584140000404')).visita);
+});
+
+test('Visitas: una memoria de antes del 27-nov (sin «ultimo»): de otro día, o del mismo con un saludo → visita nueva', { skip: SIN_BLACK_FRIDAY }, async () => {
+  delete config.PROMO;
+  await clienteQueVuelve('584140000406', 0.2, { conUltimo: false }); // hoy mismo, pero solo saluda
+  await wa(textoWa('Hola'), '584140000406');
+  assert.ok((await estadoWa('584140000406')).visita > 0);
+  conIa({ respuesta: 'Te cuento.', productos: [] });
+  await clienteQueVuelve('584140000407', 0.2, { conUltimo: false }); // hoy mismo y pregunta algo: sigue la conversación
+  await wa(textoWa('¿y el envío?'), '584140000407');
+  assert.ok(!(await estadoWa('584140000407')).visita);
+  delete config.PROMO;
+  await clienteQueVuelve('584140000405', 30, { conUltimo: false });
+  await wa(textoWa('hola'), '584140000405');
+  assert.equal(mensajesWa().at(-1).text.body, saludoWhatsapp);
+  assert.equal(mensajesWa()[0].interactive?.type, 'cta_url');
 });

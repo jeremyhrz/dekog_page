@@ -13,6 +13,8 @@
  *              últimos dígitos: el número no se guarda aquí)
  *   promoVista — id de la promoción cuyo mensaje ya recibió (lib/promo.js): una vez por promo
  *   avisoSinLeer — día (Caracas) en que se le dijo que no se leen audios ni videos: uno al día
+ *   ultimo, visita — (WhatsApp) cuándo escribió por última vez y cuándo empezó la visita de ahora (whatsapp.js): al
+ *              volver tras unas horas, la IA solo ve esa visita y la promo se le muestra otra vez
  * Solo WhatsApp (whatsapp.js → elegirFila):
  *   filaHoja, filaHojaDesde — la fecha de su fila en la hoja (wa-<número>-<fecha>; '' en la
  *              de antes del 22-oct, wa-<número>) y desde cuándo la usa (0: todavía no tiene)
@@ -161,6 +163,8 @@ export function fusionar(actual, estado) {
     ultimaTarjeta: estado.ultimaTarjeta || actual.ultimaTarjeta, // última foto/precio mostrados
     hoy: (estado.hoy?.fecha ?? '') >= (actual.hoy?.fecha ?? '') ? estado.hoy : actual.hoy, // mensajes del cliente hoy
     promoVista: estado.promoVista || actual.promoVista || '',
+    ultimo: mayor(estado.ultimo, actual.ultimo), // cuándo escribió por última vez (WhatsApp: las visitas)
+    visita: mayor(estado.visita, actual.visita), // cuándo empezó la visita de ahora (WhatsApp)
     avisoSinLeer: [estado.avisoSinLeer ?? '', actual.avisoSinLeer ?? ''].sort().at(-1),
     ...turnosDeLaAsesora(actual, estado),
   };
