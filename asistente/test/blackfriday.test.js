@@ -155,3 +155,16 @@ test('Al terminar, el asistente deja de nombrar el Black Friday solo, sin desple
     assert.match(despues, /por ahora no hay ninguna vigente/);
   }
 });
+
+test('Con el reloj en 0 al cargar (Worker), lo que se manda a la IA lleva la promo en cada pedido (27-nov, en producción)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { execPath } = await import('node:process');
+  const llm = new URL('../src/lib/llm.js', import.meta.url).href;
+  // Se carga con Date.now() en 0 (como en Cloudflare) y se pide «en pleno Black Friday» y «después del cierre».
+  const codigo = `const real = Date.now; Date.now = () => 0; const m = await import(${JSON.stringify(llm)});
+    Date.now = () => Date.parse('2026-11-28T12:00:00-04:00'); const durante = m.parteFija('whatsapp');
+    Date.now = () => Date.parse('2026-12-01T00:00:01-04:00'); const despues = m.parteFija('whatsapp');
+    console.log(JSON.stringify([durante.includes('BLACK FRIDAY DEKOG'), despues.includes('BLACK FRIDAY DEKOG')]));`;
+  const r = spawnSync(execPath, ['--input-type=module', '-e', codigo], { encoding: 'utf8' });
+  assert.equal(r.stdout.trim().split('\n').pop(), '[true,false]', r.stderr);
+});

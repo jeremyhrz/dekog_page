@@ -8,7 +8,7 @@
  * `canal` (web, whatsapp o instagram) agrega las instrucciones propias de ese canal.
  */
 import { config } from './config.js';
-import { sistemaPara, ESQUEMA } from './prompt.js';
+import { sistemaPara, sistemaDe, promoEnElPrompt, ESQUEMA } from './prompt.js';
 import { hojasDeReferencia, olvidarHojas } from './imagen.js';
 
 // Plan gratis de Cloudflare: 10 ms de CPU por petición (si se pasa de forma sostenida, Cloudflare corta con el
@@ -180,19 +180,22 @@ export function escalonar(modelos, pedir, {
 const RAIZ_GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const ESQUEMA_GEMINI = sinAdditionalProperties(ESQUEMA);
 
-// La parte fija del cuerpo (el prompt de ~36 KB y el esquema) se serializa una vez por canal y se reutiliza.
+// La parte fija del cuerpo (el prompt de ~36 KB y el esquema) se serializa una vez por canal y por versión (con la promo o
+// sin ella) y se reutiliza. La versión se elige en cada pedido: al cargar el Worker el reloj da 0, y guardar solo «la del
+// momento» dejó al asistente diciendo «no hay promociones» en pleno Black Friday (27-nov).
 const partesFijas = new Map();
-function parteFija(canal) {
-  if (!partesFijas.has(canal)) {
-    partesFijas.set(canal, JSON.stringify({
-      systemInstruction: { parts: [{ text: sistemaPara(canal) }], role: 'user' },
+export function parteFija(canal, conPromo = promoEnElPrompt()) {
+  const clave = `${canal}|${conPromo ? 'promo' : 'normal'}`;
+  if (!partesFijas.has(clave)) {
+    partesFijas.set(clave, JSON.stringify({
+      systemInstruction: { parts: [{ text: sistemaDe(canal, conPromo) }], role: 'user' },
       generationConfig: { responseMimeType: 'application/json', responseJsonSchema: ESQUEMA_GEMINI },
     }).slice(1, -1)); // sin las llaves externas: va pegada dentro del cuerpo
   }
-  return partesFijas.get(canal);
+  return partesFijas.get(clave);
 }
-// Se preparan al cargar el Worker (eso tiene su propio presupuesto de 1 s), no en el primer pedido.
-for (const canal of ['web', 'whatsapp', 'instagram']) parteFija(canal);
+// Se preparan al cargar el Worker (eso tiene su propio presupuesto de 1 s), no en el primer pedido: las dos versiones.
+for (const canal of ['web', 'whatsapp', 'instagram']) for (const conPromo of [true, false]) parteFija(canal, conPromo);
 
 function cuerpoGemini(mensajes, canal, fotos) {
   const contents = mensajes.map((m) => ({ parts: [{ text: m.content }], role: m.role === 'assistant' ? 'model' : 'user' }));

@@ -336,7 +336,15 @@ const SIN_PROMO = PROMO_DEL_ARCHIVO ? { sistema: armarSistema(null), notas: arma
 /** Las instrucciones de la IA del Black Friday mientras esté en sus fechas; después, las de siempre (sin desplegar). */
 export const SYSTEM = CON_PROMO.sistema;
 
-export function sistemaPara(canal = 'web', ahora = Date.now()) {
-  const v = promoEnFechas(PROMO_DEL_ARCHIVO, ahora) ? CON_PROMO : SIN_PROMO;
+/** ¿Van las instrucciones con la promo? Se mira en cada pedido (en un Worker, Date.now() da 0 al cargar el código). */
+export const promoEnElPrompt = (ahora = Date.now()) => promoEnFechas(PROMO_DEL_ARCHIVO, ahora);
+
+/** Las instrucciones de un canal, con la promo o sin ella (llm.js guarda las dos, ya serializadas, al cargar). */
+export function sistemaDe(canal = 'web', conPromo = promoEnElPrompt()) {
+  const v = conPromo ? CON_PROMO : SIN_PROMO;
   return v.sistema + (v.notas[canal] ?? '');
+}
+
+export function sistemaPara(canal = 'web', ahora = Date.now()) {
+  return sistemaDe(canal, promoEnElPrompt(ahora));
 }
