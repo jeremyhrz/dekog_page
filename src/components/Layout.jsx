@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
+import BarraBlackFriday from './BarraBlackFriday';
 import Footer from './Footer';
 import AsistenteChat from './AsistenteChat';
 import { propsWhatsapp } from '../utils/whatsapp';
@@ -53,6 +54,9 @@ export default function Layout({ cartCount = 0, onCartOpen, onSearch, onCategory
         </span>
       </a>
       )}
+
+      {/* ── La cinta del Black Friday, encima del menú (solo en sus fechas) ── */}
+      <BarraBlackFriday />
 
       {/* ── Navbar ────────────────────────────────────────────────── */}
       <Navbar

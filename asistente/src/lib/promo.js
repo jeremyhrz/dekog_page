@@ -19,7 +19,7 @@ const VE = (fecha) => Date.parse(`${fecha}-04:00`);
 
 /**
  * Black Friday 2026 (historias y publicación de @dekog.home del 23 y el 26-nov): «72 horas off», del jueves 26 al sábado 28
- * de noviembre. 30 % off en todo el stock y en los best seller; 15 % off en pedidos personalizados (lo que se fabrica a
+ * de noviembre; el 27-nov la dueña lo extendió hasta el lunes 30 (y dejó el 15 % de personalizados). 30 % off en todo el stock y en los best seller; 15 % off en pedidos personalizados (lo que se fabrica a
  * pedido). La publicación dice «TODO con 30 % off», pero las historias separan stock (30 %) de personalizados (15 %).
  * La colección en stock (OFERTAS_BLACK_FRIDAY, más abajo) es el PDF «Mobiliario en stock» que mandó la dueña el 27-nov.
  */
@@ -32,14 +32,17 @@ const BLACK_FRIDAY = {
   personalizado: 15,
   porcentajes: [30, 15],
   inicio: VE('2026-11-26T00:00:00'),
-  fin: VE('2026-11-29T00:00:00'), // el sábado 28 hasta la medianoche
-  cierre: 'hasta el sábado 28 de noviembre',
+  fin: VE('2026-12-01T00:00:00'), // extendido (27-nov): el lunes 30 hasta la medianoche
+  cierre: 'hasta el lunes 30 de noviembre',
+  hastaCorto: 'hasta el lunes',
+  dias: 'Del 26 al 30 de noviembre',
   // La sección del Black Friday en la portada (src/components/BlackFriday.jsx), con la colección en stock.
   enlace: 'https://www.dekog.net/?black-friday#black-friday',
   nombreEnlace: '🖤 Black Friday Dekog',
   boton: 'Ver el Black Friday',
-  imagen: 'https://www.dekog.net/promo/black-friday.jpg',
-  imagenWeb: '/promo/black-friday.webp',
+  // Nombre nuevo al extenderlo (27-nov) para que WhatsApp no use el flyer viejo; sin «?v=»: WhatsApp quiere un .jpg al final.
+  imagen: 'https://www.dekog.net/promo/black-friday-lunes.jpg',
+  imagenWeb: '/promo/black-friday-lunes.webp',
   ofertas: [],
   copetes: [],
 };
@@ -314,17 +317,19 @@ ${reglasBlackFriday(p)}
   la aparte (derivar, área home, con «Black Friday», la pieza y su precio Black Friday en el resumen).`;
 }
 
-const encabezadoBlackFriday = (p) => `PROMOCIÓN VIGENTE: BLACK FRIDAY DEKOG («72 horas off», del jueves 26 al sábado 28 de noviembre de 2026)
+const encabezadoBlackFriday = (p) => `PROMOCIÓN VIGENTE: BLACK FRIDAY DEKOG (del jueves 26 al lunes 30 de noviembre de 2026: era hasta el sábado 28 y se
+  EXTENDIÓ hasta el lunes 30)
 - ${p.stock} % off en TODO nuestro stock (piezas ya fabricadas, hasta agotar existencia) y en nuestros best seller.
 - ${p.personalizado} % off en pedidos personalizados: lo que se fabrica a pedido, cualquier modelo del CATÁLOGO en la
   medida, la tela y el color que el cliente elija (también los diseños a la medida).
-- Termina el sábado 28 de noviembre a la medianoche: después vuelven los precios normales.`;
+- Termina el lunes 30 de noviembre a la medianoche: después vuelven los precios normales. Si preguntan hasta cuándo,
+  di que se extendió hasta el lunes 30.`;
 
 const reglasBlackFriday = (p) => `- Es lo más importante de estos días. Si preguntan por promociones, descuentos, ofertas, Black Friday o por un precio,
   cuéntalo con entusiasmo y elegancia (por ejemplo: «¡y estás de suerte: es Black Friday en Dekog! ✨»), en una o dos
   frases, sin exagerar ni repetirlo en cada mensaje: a cada cliente nuevo el sistema ya le manda un mensaje con él.
 - Si quiere aprovecharlo, ofrécele que una asesora se lo confirme y se lo aparte con el 50 % de anticipo antes del
-  sábado (derivar, área home, con «Black Friday» y el modelo en el resumen).
+  lunes (derivar, área home, con «Black Friday» y el modelo en el resumen).
 - No prometas entrega inmediata ni plazos, tampoco de las piezas en stock: el día de la entrega lo coordina una asesora.
 - El enlace del Black Friday lo agrega el sistema cuando preguntan por las ofertas: no lo escribas tú.`;
 
@@ -397,13 +402,13 @@ export function textoBlackFriday(p, { formato = false, conEnlace = false } = {})
   const n = (t) => (formato ? `*${t}*` : t);
   return [
     `🖤✨ ${n('BLACK FRIDAY DEKOG')} ✨🖤`,
-    `${n('72 horas')} para llevarte a casa el diseño que soñabas.`,
+    `${n('¡Lo extendimos hasta el lunes!')} Llévate a casa el diseño que soñabas.`,
     '',
     `🔥 ${n(`${p.stock} % OFF`)} en todo nuestro stock y en nuestros best seller`,
     `🛋️ ${n(`${p.personalizado} % OFF`)} en pedidos personalizados, hechos a tu medida`,
     ...(p.ofertas.length ? ['', coleccionEnStock(p, n)] : []),
     '',
-    `⏳ Solo ${p.cierre.replace('sábado 28 de noviembre', n('sábado 28 de noviembre'))}.`,
+    `⏳ Solo ${p.cierre.replace(/(?:lunes|sábado) [0-9]+ de noviembre/, (d) => n(d))}.`,
     '',
     conEnlace ? `Mira el Black Friday y la colección en stock aquí 👇\n${p.enlace}\n\nEscríbeme el modelo que te enamoró y te ayudo a apartarlo 💛`
       : `Toca «${p.boton}» para verlas todas con sus fotos, o escríbeme el modelo que te enamoró: te ayudo a apartarlo 💛`,
@@ -419,7 +424,7 @@ export function promoParaWhatsapp(p = promoActiva()) {
         type: 'cta_url',
         header: { type: 'image', image: { link: p.imagen } },
         body: { text: textoBlackFriday(p, { formato: true }) },
-        footer: { text: 'Del 26 al 28 de noviembre · Dekog Home' },
+        footer: { text: `${p.dias} · Dekog Home` },
         action: { name: 'cta_url', parameters: { display_text: p.boton, url: p.enlace } },
       },
     };

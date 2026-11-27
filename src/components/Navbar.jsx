@@ -46,19 +46,21 @@ export default function Navbar({ cartCount = 0, onCartOpen = () => {}, onSearch 
   return (
     <>
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isDarkNavbar ? 'glass-nav-scrolled py-3' : 'bg-transparent py-5'}`}
-        style={{ backdropFilter: isDarkNavbar ? 'blur(20px)' : 'none', background: isDarkNavbar ? 'rgba(244, 240, 236, 0.95)' : 'transparent' }}
+        // top: debajo de la cinta del Black Friday mientras se ve (BarraBlackFriday.jsx; 0 sin cinta). Sin transición en top:
+        // con transition-all el menú se quedaba atrás al bajar.
+        style={{ top: 'var(--alto-cinta, 0px)', transitionProperty: 'background-color, background, padding, box-shadow, backdrop-filter', backdropFilter: isDarkNavbar ? 'blur(20px)' : 'none', background: isDarkNavbar ? 'rgba(244, 240, 236, 0.95)' : 'transparent' }}
       >
         <div className="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
-          {/* Logo */}
+          {/* Logo (más chico bajo 400 px: a 360 y 375 empujaba el botón del menú fuera de la pantalla, 27-nov) */}
           <Link 
             to="/" 
             onClick={() => handleLinkClick('/')}
             className="flex flex-col gap-0 group mt-1"
           >
-            <span className={`whitespace-nowrap font-light text-3xl md:text-4xl tracking-[0.4em] uppercase transition-colors ${isDarkNavbar ? 'text-black' : 'text-white'}`} style={{fontFamily: 'system-ui, -apple-system, sans-serif'}}>
+            <span className={`whitespace-nowrap font-light text-xl min-[360px]:text-2xl min-[400px]:text-3xl md:text-4xl tracking-[0.3em] min-[360px]:tracking-[0.32em] min-[400px]:tracking-[0.4em] uppercase transition-colors ${isDarkNavbar ? 'text-black' : 'text-white'}`} style={{fontFamily: 'system-ui, -apple-system, sans-serif'}}>
               D E K O G
             </span>
-            <span className={`whitespace-nowrap text-[8px] md:text-[9px] font-bold uppercase tracking-[0.3em] mt-1 transition-colors ${isDarkNavbar ? 'text-gray-500' : 'text-white/70'}`}>
+            <span className={`whitespace-nowrap text-[6.5px] min-[360px]:text-[7px] min-[400px]:text-[8px] md:text-[9px] font-bold uppercase tracking-[0.2em] min-[360px]:tracking-[0.22em] min-[400px]:tracking-[0.3em] mt-1 transition-colors ${isDarkNavbar ? 'text-gray-500' : 'text-white/70'}`}>
               DISEÑAMOS CONSTRUIMOS AMOBLAMOS
             </span>
           </Link>

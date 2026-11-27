@@ -1,9 +1,16 @@
 import { datos, pendientes } from './negocio.js';
 import { catalogoParaPrompt } from './catalogo.js';
-import { especificaciones, politicas, telasParaPrompt } from './conocimiento.js';
+import { especificaciones, politicasPara, telasParaPrompt } from './conocimiento.js';
 import { CLAVES_VITRINA } from './vitrina.js';
-import { PROMO, promoParaPrompt } from './promo.js';
+import { PROMO as PROMO_DEL_ARCHIVO, promoParaPrompt, promoEnFechas } from './promo.js';
 
+/*
+ * Las instrucciones se arman DOS veces al cargar: con la promo (PROMO de lib/promo.js) y sin ella (null). sistemaPara
+ * elige en cada pedido según la fecha, así al terminar la promo el asistente deja de nombrarla solo, sin desplegar
+ * (27-nov: antes se armaban una vez y seguían diciendo «es Black Friday» después del cierre). Dentro de armarSistema y
+ * armarNotas, PROMO es el parámetro.
+ */
+function armarSistema(PROMO) {
 // Con promoción (lib/promo.js) cambian las reglas 2, 6 y 8 y se agrega la sección PROMOCIÓN VIGENTE. El Black Friday
 // (tipo «black-friday») descuenta un porcentaje del precio del catálogo; la de stock, piezas sueltas con su precio.
 const BLACK_FRIDAY = PROMO?.tipo === 'black-friday';
@@ -33,7 +40,8 @@ const SECCION_PROMO = PROMO ? `\n\n${promoParaPrompt()}` : '';
  * Instrucciones del asistente. Es texto fijo (sin fecha ni tasa del día) para
  * que el proveedor de IA pueda reutilizarlo entre conversaciones.
  */
-export const SYSTEM = `Eres el asistente virtual de Dekog Home en su página web (dekog.net). Atiendes a clientes
+const politicas = politicasPara(PROMO);
+return `Eres el asistente virtual de Dekog Home en su página web (dekog.net). Atiendes a clientes
 de Venezuela que preguntan por muebles de Dekog o por proyectos de arquitectura e interiorismo.
 
 Cómo hablas:
@@ -211,6 +219,7 @@ ${telasParaPrompt()}
 
 CATÁLOGO (id, modelo, línea, precios por medida y ficha del catálogo)
 ${catalogoParaPrompt()}`;
+}
 
 /** Esquema de la respuesta. Sin campos opcionales ni nulos para que ambos proveedores lo respeten. */
 export const ESQUEMA = {
@@ -272,7 +281,8 @@ export const ESQUEMA = {
  * Instrucciones propias de cada canal. Se agregan al final de SYSTEM, que no
  * cambia, así cada canal reutiliza su propia versión cacheada.
  */
-const NOTAS_CANAL = {
+function armarNotas(PROMO) {
+return {
   web: `
 
 CANAL: WEB (chat de dekog.net)
@@ -319,7 +329,14 @@ CANAL: INSTAGRAM
   sus nombres: invítalo a tocar o escribir el que le guste para ver su foto y sus precios en bolívares.
 - Mensajes breves: como mucho 600 caracteres, sin Markdown.`,
 };
+}
 
-export function sistemaPara(canal = 'web') {
-  return SYSTEM + (NOTAS_CANAL[canal] ?? '');
+const CON_PROMO = { sistema: armarSistema(PROMO_DEL_ARCHIVO), notas: armarNotas(PROMO_DEL_ARCHIVO) };
+const SIN_PROMO = PROMO_DEL_ARCHIVO ? { sistema: armarSistema(null), notas: armarNotas(null) } : CON_PROMO;
+/** Las instrucciones de la IA del Black Friday mientras esté en sus fechas; después, las de siempre (sin desplegar). */
+export const SYSTEM = CON_PROMO.sistema;
+
+export function sistemaPara(canal = 'web', ahora = Date.now()) {
+  const v = promoEnFechas(PROMO_DEL_ARCHIVO, ahora) ? CON_PROMO : SIN_PROMO;
+  return v.sistema + (v.notas[canal] ?? '');
 }
