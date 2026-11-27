@@ -138,8 +138,11 @@ export const especificaciones = [
   'Lema: «Dekog Home · Elevamos tu descanso con mobiliario arquitectónico».',
 ];
 
-/** Cómo se compra, según las respuestas de la dueña del 2026-10-08 (sin añadir nada que no dijo). */
-export const politicas = [
+/**
+ * Cómo se compra, según las respuestas de la dueña del 2026-10-08 (sin añadir nada que no dijo). Con la promo o sin ella
+ * (prompt.js arma las dos versiones y elige la del momento en cada pedido: la promo se apaga sola al terminar).
+ */
+export const politicasPara = (PROMO) => [
   'Formas de pago: Pago Móvil, transferencia, Zelle, Zinli, Banesco Panamá, Binance, efectivo en dólares o divisas, Visa, Mastercard y Cashea. Las tarjetas se nombran siempre por su marca (Visa y Mastercard), nunca como «tarjetas de crédito». Los datos para pagar los da una asesora.',
   'El precio en REF es el mismo con cualquier forma de pago, salvo Cashea: la app de Cashea solo trabaja con la tasa BCV del dólar, así que el monto se ajusta de la tasa BCV del euro a la del dólar. Con Cashea, la inicial y las cuotas dependen del nivel de cada usuario y las indica la propia app.',
   'Anticipo: con el 50 % se empieza a fabricar el pedido; si el modelo está en stock, con el 50 % se aparta.',
@@ -152,3 +155,5 @@ export const politicas = [
   'Envíos a todo el país; el costo depende de la ubicación y el día de entrega se coordina según la disponibilidad del equipo de despacho y del cliente. En Valencia la entrega o la instalación tampoco van incluidas: son un servicio aparte cuyo costo depende de la dirección y de si es casa o edificio. El monto exacto lo da una asesora.',
   'Garantía estructural: Camas Clásicas 12 meses; Camas Alta Gama y Camas Kids 18 meses; muebles (sofás, puffs, mesas y peinadora) 6 meses.',
 ];
+
+export const politicas = politicasPara(PROMO);

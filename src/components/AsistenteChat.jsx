@@ -37,9 +37,9 @@ const precargar = () => { cargarPanel().catch(() => {}); };
 // inicio y en Home, mientras haya promo (asistente/src/lib/promo.js), la anuncia.
 const BLACK_FRIDAY = PROMO && PROMO.tipo === 'black-friday' && promoEnFechas(PROMO);
 const SALUDOS = {
-  '/': BLACK_FRIDAY ? `🖤 ¡Es Black Friday en Dekog! ${PROMO.stock} % off en el stock y ${PROMO.personalizado} % en pedidos a tu medida, solo hasta el sábado. ¿Te ayudo a elegir?`
+  '/': BLACK_FRIDAY ? `🖤 ¡Es Black Friday en Dekog! ${PROMO.stock} % off en el stock y ${PROMO.personalizado} % en pedidos a tu medida, ¡extendido ${PROMO.hastaCorto}! ¿Te ayudo a elegir?`
     : PROMO ? `¡Hola! 👋 ${PROMO.titulo} 🏷️ ¿Te ayudo a encontrar la tuya?` : '¡Hola! 👋 ¿Buscas algo para tu espacio? Te ayudo con modelos y precios.',
-  '/home': BLACK_FRIDAY ? `🖤 Black Friday: hasta ${PROMO.stock} % off, solo hasta el sábado. Te digo modelos y precios al instante.`
+  '/home': BLACK_FRIDAY ? `🖤 Black Friday: hasta ${PROMO.stock} % off, extendido ${PROMO.hastaCorto}. Te digo modelos y precios al instante.`
     : PROMO ? `${PROMO.titulo} 🏷️ Te digo modelos y precios en REF y Bs al instante.` : '¿Sofá, cama o mesa? Te digo modelos y precios en REF y Bs al instante.',
   '/arquitectura': '¿Tienes un proyecto en mente? Te ayudo a cotizarlo.',
   '/servicios': '¿Tienes un proyecto en mente? Te ayudo a cotizarlo.',

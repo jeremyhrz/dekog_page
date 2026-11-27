@@ -563,8 +563,8 @@ test('Black Friday: el primer mensaje de un cliente es el del Black Friday (flye
   assert.equal(mensajesWa().length, 2);
   assert.equal(primero.interactive?.type, 'cta_url');
   const { header, body, footer, action } = primero.interactive;
-  assert.equal(header.image.link, 'https://www.dekog.net/promo/black-friday.jpg');
-  for (const dice of ['*BLACK FRIDAY DEKOG*', '*72 horas*', '*30 % OFF* en todo nuestro stock', '*15 % OFF* en pedidos personalizados', '*sábado 28 de noviembre*']) {
+  assert.equal(header.image.link, 'https://www.dekog.net/promo/black-friday-lunes.jpg');
+  for (const dice of ['*BLACK FRIDAY DEKOG*', '*¡Lo extendimos hasta el lunes!*', '*30 % OFF* en todo nuestro stock', '*15 % OFF* en pedidos personalizados', '*lunes 30 de noviembre*']) {
     assert.ok(body.text.includes(dice), dice);
   }
   // Los límites de Meta: cuerpo ≤ 1024, pie ≤ 60, texto del botón ≤ 20.

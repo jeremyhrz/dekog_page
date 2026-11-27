@@ -15,11 +15,12 @@ import { politicas } from '../src/lib/conocimiento.js';
 const leer = (ruta) => readFileSync(new URL(`../../${ruta}`, import.meta.url));
 const VE = (fecha) => Date.parse(`${fecha}-04:00`);
 
-test('Black Friday: del jueves 26 a la medianoche del sábado 28 (hora de Venezuela), y después se apaga solo', () => {
+test('Black Friday: del jueves 26 a la medianoche del lunes 30 (hora de Venezuela; se extendió el 27-nov), y después se apaga solo', () => {
   assert.equal(promoEnFechas(BLACK_FRIDAY, VE('2026-11-25T23:59:59')), false);
   assert.equal(promoEnFechas(BLACK_FRIDAY, VE('2026-11-26T00:00:00')), true);
-  assert.equal(promoEnFechas(BLACK_FRIDAY, VE('2026-11-28T23:59:59')), true);
-  assert.equal(promoEnFechas(BLACK_FRIDAY, VE('2026-11-29T00:00:00')), false);
+  assert.equal(promoEnFechas(BLACK_FRIDAY, VE('2026-11-29T00:00:00')), true); // el sábado ya no termina
+  assert.equal(promoEnFechas(BLACK_FRIDAY, VE('2026-11-30T23:59:59')), true);
+  assert.equal(promoEnFechas(BLACK_FRIDAY, VE('2026-12-01T00:00:00')), false);
   assert.deepEqual([BLACK_FRIDAY.stock, BLACK_FRIDAY.personalizado], [30, 15]);
 });
 
@@ -39,7 +40,7 @@ test('Black Friday: lo que sabe el asistente (los dos descuentos, el cierre y qu
     assert.match(s, /\[24\] Hamburgo · Queen · gris 02 en chenille paño: REF 1060 → REF 745 \(ahorra REF 315\)/);
     assert.match(s, /Lyon · King · gris en veteado: REF 755 → REF 530 \(ahorra REF 225\) \(no está en el CATÁLOGO/);
   }
-  assert.ok(politicas.some((p) => p.startsWith('Descuentos y promociones: es Black Friday en Dekog hasta el sábado 28')));
+  assert.ok(politicas.some((p) => p.startsWith('Descuentos y promociones: es Black Friday en Dekog hasta el lunes 30')));
   delete config.PROMO;
   try {
     assert.deepEqual(ofertasDe(48).map((o) => [o.medida, o.antes, o.ahora]), [['Matrimonial', 495, 350]]); // la individual se vendió
@@ -94,7 +95,7 @@ test('Black Friday: «black friday» cuenta como pregunta por ofertas, y su enla
   assert.equal(PROMO.nombreEnlace, '🖤 Black Friday Dekog');
   const texto = textoDeLaPromo(PROMO); // el respaldo sin botón (y el de Instagram): el enlace solo en su línea
   assert.match(texto, /\nhttps:\/\/www\.dekog\.net\/\?black-friday#black-friday\n/);
-  assert.match(texto, /30 % OFF[\s\S]*15 % OFF[\s\S]*sábado 28 de noviembre/);
+  assert.match(texto, /30 % OFF[\s\S]*15 % OFF[\s\S]*lunes 30 de noviembre/);
 });
 
 test('Black Friday: con PROMO=no (interruptor del Worker) no hay promo activa', { skip: SIN_BLACK_FRIDAY }, () => {
@@ -106,7 +107,7 @@ test('Black Friday: con PROMO=no (interruptor del Worker) no hay promo activa', 
 });
 
 test('Black Friday: el flyer es JPEG de verdad (1080 x 1080, sin perfil ICC) y su versión WebP existe', () => {
-  const jpg = leer('public/promo/black-friday.jpg');
+  const jpg = leer('public/promo/black-friday-lunes.jpg');
   assert.ok(jpg[0] === 0xff && jpg[1] === 0xd8, 'no es JPEG');
   // SOF0/SOF2: alto y ancho; ningún segmento APP2 (perfil ICC).
   let i = 2;
@@ -122,9 +123,9 @@ test('Black Friday: el flyer es JPEG de verdad (1080 x 1080, sin perfil ICC) y s
   assert.deepEqual(tam, [1080, 1080]);
   assert.equal(icc, false);
   assert.ok(jpg.length < 300 * 1024);
-  assert.equal(leer('public/promo/black-friday.webp').subarray(8, 12).toString(), 'WEBP');
-  assert.equal(BLACK_FRIDAY.imagen, 'https://www.dekog.net/promo/black-friday.jpg');
-  assert.equal(BLACK_FRIDAY.imagenWeb, '/promo/black-friday.webp');
+  assert.equal(leer('public/promo/black-friday-lunes.webp').subarray(8, 12).toString(), 'WEBP');
+  assert.equal(BLACK_FRIDAY.imagen, 'https://www.dekog.net/promo/black-friday-lunes.jpg');
+  assert.equal(BLACK_FRIDAY.imagenWeb, '/promo/black-friday-lunes.webp');
 });
 
 test('Black Friday en la web: la sección de la portada, ?black-friday, la marca de las tarjetas y el chat', () => {
@@ -144,4 +145,13 @@ test('La promo no depende de la hora al cargar: en un Worker, Date.now() da 0 fu
   const promo = new URL('../src/lib/promo.js', import.meta.url).href;
   const r = spawnSync(execPath, ['--input-type=module', '-e', `Date.now = () => 0; const m = await import(${JSON.stringify(promo)}); console.log(m.PROMO ? m.PROMO.id : 'null');`], { encoding: 'utf8' });
   assert.equal(r.stdout.trim(), 'black-friday-2026', r.stderr);
+});
+
+test('Al terminar, el asistente deja de nombrar el Black Friday solo, sin desplegar (27-nov)', () => {
+  for (const canal of ['web', 'whatsapp', 'instagram']) {
+    assert.match(sistemaPara(canal, VE('2026-11-30T23:59:00')), /PROMOCIÓN VIGENTE: BLACK FRIDAY DEKOG/);
+    const despues = sistemaPara(canal, VE('2026-12-01T00:00:00'));
+    assert.doesNotMatch(despues, /black friday|PROMOCIÓN VIGENTE/i, canal);
+    assert.match(despues, /por ahora no hay ninguna vigente/);
+  }
 });

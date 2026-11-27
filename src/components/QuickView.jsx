@@ -102,9 +102,9 @@ export default function QuickView({ product, onClose, onAdd }) {
 
             <p className="mt-6 text-4xl font-black"><span className="mr-1 text-[0.7em] font-light">REF</span>{miles(displayPrice)}</p>
             {blackFriday && (
-              <div className="mt-4 rounded-2xl bg-[#080706] px-4 py-3.5 text-[#f4f0ec] ring-1 ring-[#d6b46a]/45">
-                <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#f3dfa2]">Black Friday · {blackFriday.cierre}</p>
-                <p className="mt-1.5 text-[13px] leading-snug"><b className="text-[#f3dfa2]">{blackFriday.personalizado}% off</b> fabricándolo a tu medida · <b className="text-[#f3dfa2]">{blackFriday.stock}% off</b> si está en stock. Una asesora te confirma el precio final.</p>
+              <div className="mt-4 rounded-2xl bg-white px-4 py-3.5 text-tinta ring-1 ring-[#b8913f]/45">
+                <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#8a6a2f]">Black Friday · {blackFriday.cierre}</p>
+                <p className="mt-1.5 text-[13px] leading-snug"><b className="text-[#8a6a2f]">{blackFriday.personalizado}% off</b> fabricándolo a tu medida · <b className="text-[#8a6a2f]">{blackFriday.stock}% off</b> si está en stock. Una asesora te confirma el precio final.</p>
               </div>
             )}
             <ul className="mt-6 space-y-2 text-[14px] text-grafito/75">
