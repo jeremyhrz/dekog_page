@@ -306,7 +306,9 @@ ${reglasBlackFriday(p)}
   CATÁLOGO: nómbralas con su precio, pero no las pongas en "productos". En cualquier otro caso, oferta = 0.
 - Las piezas en stock van tal cual: no se cambian de tela, color ni box (si quiere otra cosa, es un pedido personalizado
   con el ${p.personalizado} %). Describe cada pieza SOLO con lo que dice su renglón: el box solo lo nombras en las que
-  lo dicen entre paréntesis (no se lo atribuyas a otra pieza del mismo modelo). Copia el ahorro de su renglón, nunca otro
+  lo dicen entre paréntesis (no se lo atribuyas a otra pieza del mismo modelo). Las únicas piezas con un box nombrado
+  son: ${p.ofertas.filter((o) => o.nota).map((o) => `${o.modelo} ${o.medida} ${o.color}${o.tela ? ` en ${o.tela}` : ''} (${o.nota})`).join('; ')}.
+  Ninguna otra lo trae: por ejemplo, las Manila Queen NO traen box nube. Copia el ahorro de su renglón, nunca otro
   número. Si preguntan cuáles son los best seller, una asesora le confirma cuáles entran.
 - Cada pieza es única y se venden rápido: si quiere una, ofrécele que una asesora le confirme que sigue disponible y se
   la aparte (derivar, área home, con «Black Friday», la pieza y su precio Black Friday en el resumen).`;
