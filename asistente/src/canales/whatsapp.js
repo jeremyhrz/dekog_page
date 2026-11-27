@@ -536,6 +536,10 @@ async function procesar(valor, mensaje, env, vuelta) {
   // texto de la IA (antes el pie de foto cortaba por el final y lo primero que se perdía eran los precios en Bs).
   const cola = [precios, asesorasDelPase].filter(Boolean).join('\n\n');
   const libre = 1024 - cola.length - 2; // lo que le queda al texto de la IA en el pie de foto
+  // El Black Friday va ANTES de la respuesta: es lo primero que ve cada cliente esos días (pedido del 26-nov). Otra promo
+  // (la de stock) va después de la bienvenida, como siempre.
+  const promoPrimero = promoActiva()?.tipo === 'black-friday';
+  if (promoPrimero) await enviarPromoSiToca(env, vuelta, base, clave, estado);
   let enviado = false;
   let dicho; // lo que le llegó del texto (el pie o la lista pueden recortarlo): eso queda en el historial
   // Un texto que no cabe en el pie solo se recorta si no trae enlaces: el del catálogo de ofertas (o los PDF) lo pega el
@@ -554,7 +558,7 @@ async function procesar(valor, mensaje, env, vuelta) {
     dicho = cuerpo.dicho;
   }
   // Después de la bienvenida (o de la primera respuesta desde que hay promo), la promo con su imagen y su botón.
-  await enviarPromoSiToca(env, vuelta, base, clave, estado);
+  if (!promoPrimero) await enviarPromoSiToca(env, vuelta, base, clave, estado);
   // Ya salió todo: el cupo se cuenta ahora, con una sola escritura, antes de la memoria y de la hoja.
   await contarEnvios(env, vuelta);
   // La nota le dice a la IA qué modelos vio (para «la tercera» u «otras») y a la vitrina qué no repetir.

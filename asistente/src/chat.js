@@ -439,9 +439,13 @@ export async function pensar(entrada, canal = 'web', { yaSaludo = false, imagen 
   // La tasa tampoco se espera más allá del plazo: sin ella, los precios salen en REF y una asesora confirma los Bs.
   const tasa = await aTiempo(tasaPromesa, hasta).catch(() => null);
   // Sin tarjetas repetidas: la IA a veces pone el mismo modelo dos veces (21-oct: «Paris» + «Paris Queen en oferta» + «Paris»).
+  // Una «pieza en stock» con un precio que no es de ninguna pieza de ese modelo y de un modelo que el texto ni nombra, fuera:
+  // la IA puso la Bruselas (oferta 530) por la Lyon King, que no está en el catálogo, y salía la Bruselas a REF 1.020 (27-nov).
+  const sinTilde = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const ajena = (p, t) => Number(p.oferta) > 0 && !t.oferta && !t.copete && !sinTilde(salida.respuesta).includes(sinTilde(t.nombre));
   const productos = (salida.productos ?? [])
     .slice(0, 3)
-    .map((p) => tarjeta(p.id, p.talla, tasa, opcionesDe(p)))
+    .map((p) => { const t = tarjeta(p.id, p.talla, tasa, opcionesDe(p)); return t && ajena(p, t) ? null : t; })
     .filter((t, i, todas) => t && todas.findIndex((o) => o && o.id === t.id && o.talla === t.talla && o.ref === t.ref) === i);
 
   // Pidió VER una categoría («quiero ver camas») o ver más: hasta 10 modelos que no haya visto y el enlace al catálogo.
@@ -515,7 +519,7 @@ export async function pensar(entrada, canal = 'web', { yaSaludo = false, imagen 
   if (promo && !salida.emergencia && !respuesta.includes(promo.enlace) && (otraVezElUltimo
     || ((pideOfertas(ultimoCompleto) || CATALOGO_DE_OFERTAS.test(respuesta))
       && (!yaDicho(promo.enlace) || loPideOtraVez || (!vitrina && anunciaElEnlace(respuesta)))))) {
-    respuesta += `\n\n🏷️ Catálogo de ofertas:\n${promo.enlace}`;
+    respuesta += `\n\n${promo.nombreEnlace}:\n${promo.enlace}`;
   }
   if ((productos.length || vitrina) && !tasa) {
     respuesta += '\n\n(Nota: ahora mismo no pude consultar la tasa BCV, así que el monto en bolívares te lo confirma una asesora.)';

@@ -1,6 +1,10 @@
 import React from 'react';
 import { Eye, Plus } from 'lucide-react';
 import Imagen from './Imagen';
+import { PROMO, promoEnFechas } from '../../asistente/src/lib/promo.js';
+
+// Black Friday (26 al 28-nov): la marca dorada en la foto de cada pieza, «hasta -30 %» (30 % en stock, 15 % a pedido).
+const BLACK_FRIDAY = PROMO && PROMO.tipo === 'black-friday' ? PROMO : null;
 
 /**
  * Tarjeta de producto del catálogo (renovación de 2026): la foto 4:5 con zoom suave y «Vista rápida» al pasar el
@@ -25,6 +29,11 @@ export default function ProductCard({ product, onAdd, onQuickView }) {
           loading="lazy"
           onLoad={(e) => e.currentTarget.classList.replace('opacity-0', 'opacity-100')}
         />
+        {BLACK_FRIDAY && promoEnFechas(BLACK_FRIDAY) && (
+          <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#080706]/90 px-3 py-1.5 text-[8.5px] font-bold uppercase tracking-[0.18em] text-[#f3dfa2] shadow-[0_6px_20px_-8px_rgba(0,0,0,.6)] ring-1 ring-[#d6b46a]/50">
+            Black Friday · hasta -{BLACK_FRIDAY.stock}%
+          </span>
+        )}
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onQuickView(product); }}

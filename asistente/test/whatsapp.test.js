@@ -6,7 +6,7 @@
 // internet.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { SECRETO_WA, kvEnMemoria, metaFalso, entregar, avisoWa, textoWa, SIN_PROMO } from './ayuda.js';
+import { SECRETO_WA, kvEnMemoria, metaFalso, entregar, avisoWa, textoWa, SIN_PROMO, SIN_BLACK_FRIDAY } from './ayuda.js';
 import { kvConLimite } from './kv-limite.js';
 import { config } from '../src/lib/config.js';
 import { whatsappPost, textoConCola } from '../src/canales/whatsapp.js';
@@ -69,12 +69,14 @@ const estadoWa = (tel) => env.CONVERSACIONES.get(`wa:PHONE123:${tel}`, 'json');
 
 // Lo que manda un «Hola» de un cliente nuevo: el saludo y, si hay promo vigente (lib/promo.js), también la promo.
 const POR_VUELTA = PROMO ? 2 : 1;
+// El Black Friday sale ANTES de la respuesta (lo primero que ve el cliente); la promo de stock, después.
+const CON_PROMO_EN_ORDEN = (respuesta, promo) => (!PROMO ? [respuesta] : PROMO.tipo === 'black-friday' ? [promo, respuesta] : [respuesta, promo]);
 
 test('Cupo: «Hola» de un cliente nuevo → el saludo (y la promo, si hay), y el contador con UNA escritura', async () => {
   env = { CONVERSACIONES: kvConLimite() };
   delete config.PROMO;
   await wa(textoWa('Hola'), '584140000201');
-  assert.deepEqual(mensajesWa().map((m) => m.interactive?.type ?? m.type), PROMO ? ['text', 'cta_url'] : ['text']);
+  assert.deepEqual(mensajesWa().map((m) => m.interactive?.type ?? m.type), CON_PROMO_EN_ORDEN('text', 'cta_url'));
   assert.equal(await cupoWa(), POR_VUELTA);
   assert.equal(env.CONVERSACIONES.escritas.filter((clave) => clave === claveCupo()).length, 1);
 });
@@ -111,7 +113,7 @@ test('Cupo: el aviso del 80 % sale al cruzarlo (desde 799), después de los mens
   await wa(textoWa('Hola'), '584140000205');
   assert.equal(await cupoWa(), 799 + POR_VUELTA);
   // Antes se anotaba dentro del envío de la respuesta: la promo esperaba a la hoja.
-  assert.deepEqual(pasos, [...(PROMO ? ['meta: text', 'meta: interactive'] : ['meta: text']), 'hoja: ⚠️ AVISO DEL ASISTENTE']);
+  assert.deepEqual(pasos, [...CON_PROMO_EN_ORDEN('meta: text', 'meta: interactive'), 'hoja: ⚠️ AVISO DEL ASISTENTE']);
   assert.equal(filasHoja[0].interes, `WhatsApp: ${799 + POR_VUELTA} de 1000 respuestas gratis usadas este mes`);
   await wa(textoWa('Hola'), '584140000206');
   assert.equal(await cupoWa(), 799 + 2 * POR_VUELTA);
@@ -550,4 +552,35 @@ test('Aviso de Meta: la reconexión de cada hora (account_update «WEBHOOK…»)
   await entregar(whatsappPost, avisoDeCuenta('account_update', { event: 'ACCOUNT_RESTRICTION' }), SECRETO_WA, env);
   assert.equal(filasHoja.length, 1);
   assert.match(filasHoja[0].nombre, /AVISO DE META/);
+});
+
+// ── Black Friday (26 al 28-nov): lo PRIMERO que recibe cada cliente, una sola vez ─────────────────────────────────
+
+test('Black Friday: el primer mensaje de un cliente es el del Black Friday (flyer, texto y botón) y después la respuesta; una sola vez', { skip: SIN_BLACK_FRIDAY }, async () => {
+  delete config.PROMO;
+  await wa(textoWa('Hola, buenas tardes'), '584140000301');
+  const [primero, segundo] = mensajesWa();
+  assert.equal(mensajesWa().length, 2);
+  assert.equal(primero.interactive?.type, 'cta_url');
+  const { header, body, footer, action } = primero.interactive;
+  assert.equal(header.image.link, 'https://www.dekog.net/promo/black-friday.jpg');
+  for (const dice of ['*BLACK FRIDAY DEKOG*', '*72 horas*', '*30 % OFF* en todo nuestro stock', '*15 % OFF* en pedidos personalizados', '*sábado 28 de noviembre*']) {
+    assert.ok(body.text.includes(dice), dice);
+  }
+  // Los límites de Meta: cuerpo ≤ 1024, pie ≤ 60, texto del botón ≤ 20.
+  assert.ok(body.text.length <= 1024 && footer.text.length <= 60 && action.parameters.display_text.length <= 20);
+  assert.equal(action.parameters.url, 'https://www.dekog.net/?black-friday#black-friday');
+  assert.equal(segundo.type, 'text'); // la respuesta del asistente, después
+  assert.equal((await estadoWa('584140000301')).promoVista, 'black-friday-2026');
+  // El mismo cliente escribe otra vez: ya no le llega el Black Friday.
+  await wa(textoWa('¿Cuánto cuesta la Toronto queen?'), '584140000301');
+  assert.equal(mensajesWa().filter((m) => m.interactive?.type === 'cta_url').length, 1);
+  // Otro cliente, sí.
+  await wa(textoWa('Hola'), '584140000302');
+  assert.equal(mensajesWa().filter((m) => m.interactive?.type === 'cta_url').length, 2);
+});
+
+test('Black Friday: con PROMO=no (el interruptor del Worker) no sale el mensaje', { skip: SIN_BLACK_FRIDAY }, async () => {
+  await wa(textoWa('Hola'), '584140000303');
+  assert.deepEqual(mensajesWa().map((m) => m.interactive?.type ?? m.type), ['text']);
 });

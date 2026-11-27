@@ -5,6 +5,9 @@ import Imagen from './Imagen';
 import { IconoWhatsapp } from './asistente/comun';
 import { EXPO, cx } from '../lib/movimiento';
 import { propsWhatsapp } from '../utils/whatsapp';
+import { PROMO, promoEnFechas } from '../../asistente/src/lib/promo.js';
+
+const BLACK_FRIDAY = PROMO && PROMO.tipo === 'black-friday' ? PROMO : null;
 
 const miles = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
@@ -31,6 +34,7 @@ export default function QuickView({ product, onClose, onAdd }) {
   if (!product) return null;
 
   const displayPrice = selectedTalla ? selectedTalla.precio : product.precio;
+  const blackFriday = BLACK_FRIDAY && promoEnFechas(BLACK_FRIDAY) ? BLACK_FRIDAY : null;
 
   const handleAdd = () => {
     if (selectedTalla) {
@@ -97,6 +101,12 @@ export default function QuickView({ product, onClose, onAdd }) {
             )}
 
             <p className="mt-6 text-4xl font-black"><span className="mr-1 text-[0.7em] font-light">REF</span>{miles(displayPrice)}</p>
+            {blackFriday && (
+              <div className="mt-4 rounded-2xl bg-[#080706] px-4 py-3.5 text-[#f4f0ec] ring-1 ring-[#d6b46a]/45">
+                <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#f3dfa2]">Black Friday · {blackFriday.cierre}</p>
+                <p className="mt-1.5 text-[13px] leading-snug"><b className="text-[#f3dfa2]">{blackFriday.personalizado}% off</b> fabricándolo a tu medida · <b className="text-[#f3dfa2]">{blackFriday.stock}% off</b> si está en stock. Una asesora te confirma el precio final.</p>
+              </div>
+            )}
             <ul className="mt-6 space-y-2 text-[14px] text-grafito/75">
               <li className="flex items-center"><span className="mr-3 h-1.5 w-1.5 rounded-full bg-madera" />Hecho a la medida</li>
               <li className="flex items-center"><span className="mr-3 h-1.5 w-1.5 rounded-full bg-madera" />Garantía de calidad Dekog Home</li>
@@ -110,7 +120,7 @@ export default function QuickView({ product, onClose, onAdd }) {
               <span>Añadir al carrito</span>
             </button>
             <a
-              {...propsWhatsapp(`Hola, me interesa el producto: ${product.nombre}${selectedTalla ? ` (${selectedTalla.nombre})` : ''} (REF ${displayPrice})`)}
+              {...propsWhatsapp(`Hola, me interesa el producto: ${product.nombre}${selectedTalla ? ` (${selectedTalla.nombre})` : ''} (REF ${displayPrice})${blackFriday ? ' con el Black Friday' : ''}`)}
               className="boton boton-linea mt-3 w-full !font-bold !text-xs !tracking-widest"
             >
               <IconoWhatsapp size={16} />

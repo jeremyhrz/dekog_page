@@ -195,7 +195,7 @@ function leerMonto(texto) {
 // piezas en stock». Por palabras enteras: «por ahora», «antes de fabricarla» o «elegantes» no hablan de la promo; «antes
 // REF 520, ahora REF 420» sí, porque es como lo escriben la ficha y lineaPrecio.
 const montosDePromo = new Set(montosDeLaPromo());
-const HABLA_DE_LA_PROMO = /\b(ofertas?|promos?|promoci[oó]n(es)?|promocional(es)?|descuentos?|rebajas?|rebajad[oa]s?|stock|copetes?|en vez de)\b|\b(antes|ahora)\s*:?\s*((de|a|en)\s+)?REF\b/i;
+const HABLA_DE_LA_PROMO = /\b(ofertas?|promos?|promoci[oó]n(es)?|promocional(es)?|descuentos?|rebajas?|rebajad[oa]s?|stock|copetes?|black\s*friday|en vez de)\b|\b(antes|ahora)\s*:?\s*((de|a|en)\s+)?REF\b/i;
 // Una oración termina en ! ? ; o un salto de línea, o en un punto que no va seguido de un dígito («REF 1.125» no se parte).
 const FIN_DE_ORACION = /[!?;\n]|\.(?!\d)/g;
 
@@ -253,6 +253,13 @@ export function montosInventados(texto, { ids = [], delCliente = [] } = {}) {
   for (const patron of monedas) {
     for (const m of texto.matchAll(patron)) revisar(m[1], m[0], m.index);
   }
+  // Un ahorro solo puede ser el de una pieza en stock de la promo (antes − ahora): «ahorras REF 745» en la Hamburgo Queen,
+  // que ahorra REF 315, pasaba porque 745 es un precio válido (27-nov).
+  const ahorros = new Set((promoActiva()?.ofertas ?? []).map((o) => o.antes - o.ahora));
+  for (const m of texto.matchAll(/\bahorr[a-záéíóú]*\s+(?:de\s+|unos\s+)?(?:REF\.?\s*:?\s*\$?\s*(\d[\d.,]*)|(\d[\d.,]*)\s*REF\b)/gi)) {
+    const n = leerMonto(m[1] ?? m[2]);
+    if (Number.isFinite(n) && !ahorros.has(n)) malos.push(m[0].trim().replace(/[.,]+$/, ''));
+  }
   for (const m of texto.matchAll(/(?:\bBs\.?|bol[ií]vares)\s*\d[\d.,]*|\d[\d.,]*\s*(?:\bBs\b\.?|bol[ií]vares)/gi)) malos.push(m[0].trim());
   const promo = promoActiva();
   for (const m of texto.matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)) {
@@ -270,7 +277,8 @@ export function montosInventados(texto, { ids = [], delCliente = [] } = {}) {
       || /(descuento|rebaja)\s+(de|del)\s*((un|el|hasta)\s+)?$/i.test(antes);
     const delAnticipo = porcentajesValidos.includes(n) && !deCashea
       && (/anticipo|ap[aá]rt|abono/i.test(cerca) ? !pegadoADescuento : !/descuento|promoci|rebaja|oferta|\boff\b/i.test(cerca));
-    const deLaPromo = Boolean(promo) && n === promo.hasta && !deCashea;
+    // Los de la promo vigente: el «hasta 20 %» de la de stock; el 30 % y el 15 % del Black Friday.
+    const deLaPromo = Boolean(promo) && promo.porcentajes.includes(n) && !deCashea;
     if (!delAnticipo && !deLaPromo) malos.push(m[0]);
   }
   return [...new Set(malos)];
