@@ -21,7 +21,7 @@ const VE = (fecha) => Date.parse(`${fecha}-04:00`);
  * Black Friday 2026 (historias y publicación de @dekog.home del 23 y el 26-nov): «72 horas off», del jueves 26 al sábado 28
  * de noviembre. 30 % off en todo el stock y en los best seller; 15 % off en pedidos personalizados (lo que se fabrica a
  * pedido). La publicación dice «TODO con 30 % off», pero las historias separan stock (30 %) de personalizados (15 %).
- * PENDIENTE: el enlace con la colección (qué piezas hay en stock y cuáles son los best seller, con sus precios).
+ * La colección en stock (OFERTAS_BLACK_FRIDAY, más abajo) es el PDF «Mobiliario en stock» que mandó la dueña el 27-nov.
  */
 const BLACK_FRIDAY = {
   id: 'black-friday-2026',
@@ -34,7 +34,7 @@ const BLACK_FRIDAY = {
   inicio: VE('2026-11-26T00:00:00'),
   fin: VE('2026-11-29T00:00:00'), // el sábado 28 hasta la medianoche
   cierre: 'hasta el sábado 28 de noviembre',
-  // La sección del Black Friday en la portada (src/components/BlackFriday.jsx), hasta que llegue el enlace de la colección.
+  // La sección del Black Friday en la portada (src/components/BlackFriday.jsx), con la colección en stock.
   enlace: 'https://www.dekog.net/?black-friday#black-friday',
   nombreEnlace: '🖤 Black Friday Dekog',
   boton: 'Ver el Black Friday',
@@ -144,9 +144,57 @@ export const COPETES = [
 STOCK_OCTUBRE.ofertas = OFERTAS;
 STOCK_OCTUBRE.copetes = COPETES;
 
-/** Todos los montos REF de la promo: los de antes, los de oferta y los copetes (catalogo.js los acepta en el texto). */
+/*
+ * La colección en stock del Black Friday: el PDF «Mobiliario en stock» que mandó la dueña el 27-nov-2026, transcrito pieza
+ * por pieza. `antes` y `ahora` son los del PDF (el 30 % redondeado a 5). Fuera las 6 que dicen VENDIDA: Toronto individual,
+ * Milan matrimonial, Manila Queen gris 01, París Queen beige, Florida Queen crema y Barcelona Queen. La París de REF 1.100:
+ * el PDF la muestra en beige y dice «BEIGE - VENDIDA / GRIS 01 - DISPONIBLE» (queda la gris 01; la foto es la beige).
+ * `foto`: public/promo/black-friday/ (sacadas del PDF; dekog_trabajo/promo/stock_bf/preparar.py). Sin copetes.
+ */
+const BF = '/promo/black-friday/';
+export const OFERTAS_BLACK_FRIDAY = [
+  { id: 32, modelo: 'Máximo', medida: 'Individual', color: 'negro y blanco', tela: 'terciopelo', antes: 520, ahora: 365, foto: `${BF}maximo-individual.webp` },
+  { id: null, modelo: 'Zoe', medida: 'Individual', color: 'gris 01', tela: 'terciopelo', antes: 580, ahora: 410, foto: `${BF}zoe-individual.webp` },
+  { id: 28, modelo: 'Italia', medida: 'Individual', color: 'beige', tela: 'chenille paño', antes: 480, ahora: 340, foto: `${BF}italia-individual-beige.webp` },
+  { id: null, modelo: 'Nube', medida: 'Individual', color: 'rosa', tela: 'chenille paño', antes: 635, ahora: 445, foto: `${BF}nube-individual.webp` },
+  { id: null, modelo: 'Toledo', medida: 'Individual', color: 'gris 01', tela: 'chenille paño', antes: 735, ahora: 515, foto: `${BF}toledo-individual.webp` },
+  { id: 39, modelo: 'Noa', medida: 'Matrimonial', color: 'gris 01', tela: 'terciopelo', antes: 720, ahora: 505, foto: `${BF}noa-matrimonial-gris.webp` },
+  { id: 39, modelo: 'Noa', medida: 'Matrimonial', color: 'fucsia', tela: 'terciopelo', antes: 720, ahora: 505, foto: `${BF}noa-matrimonial-fucsia.webp` },
+  { id: 39, modelo: 'Noa', medida: 'Matrimonial', color: 'rosa vieja', tela: 'terciopelo', antes: 720, ahora: 505, foto: `${BF}noa-matrimonial-rosa.webp` },
+  { id: 29, modelo: 'Jana', medida: 'Matrimonial', color: 'gris 01', tela: 'terciopelo', antes: 620, ahora: 435, foto: `${BF}jana-matrimonial-gris.webp` },
+  { id: 29, modelo: 'Jana', medida: 'Matrimonial', color: 'rosa viejo', tela: 'terciopelo', antes: 620, ahora: 435, foto: `${BF}jana-matrimonial-rosa.webp` },
+  { id: 4, modelo: 'Aurora', medida: 'Matrimonial', color: 'gris 01', tela: 'terciopelo', antes: 810, ahora: 570, foto: `${BF}aurora-matrimonial-gris.webp` },
+  { id: 4, modelo: 'Aurora', medida: 'Matrimonial', color: 'rosa vieja', tela: 'zaga', antes: 810, ahora: 570, foto: `${BF}aurora-matrimonial-rosa-zaga.webp` },
+  { id: 4, modelo: 'Aurora', medida: 'Matrimonial', color: 'rosa vieja', tela: 'terciopelo', antes: 980, ahora: 690, nota: 'con box individual dúplex', foto: `${BF}aurora-matrimonial-duplex.webp` },
+  { id: 11, modelo: 'Chicago', medida: 'Matrimonial', color: 'gris 01', tela: 'chenille paño', antes: 640, ahora: 450, foto: `${BF}chicago-matrimonial.webp` },
+  { id: 24, modelo: 'Hamburgo', medida: 'Matrimonial', color: 'gris 01', tela: 'terciopelo', antes: 980, ahora: 690, foto: `${BF}hamburgo-matrimonial-gris.webp` },
+  { id: 24, modelo: 'Hamburgo', medida: 'Matrimonial', color: 'beige', tela: 'chenille paño', antes: 980, ahora: 690, foto: `${BF}hamburgo-matrimonial-beige.webp` },
+  { id: 48, modelo: 'Toronto', medida: 'Matrimonial', color: 'gris', tela: 'sedoso', antes: 495, ahora: 350, foto: `${BF}toronto-matrimonial.webp` },
+  { id: 31, modelo: 'Manila', medida: 'Matrimonial', color: 'café oscuro', tela: '', antes: 635, ahora: 450, nota: 'con box nube', foto: `${BF}manila-matrimonial-cafe.webp` },
+  { id: 71, modelo: 'Oslo', medida: 'Matrimonial', color: 'gris oscuro', tela: 'chenille rasgado', antes: 655, ahora: 460, foto: `${BF}oslo-matrimonial.webp` },
+  { id: 28, modelo: 'Italia', medida: 'Matrimonial', color: 'gris 01', tela: 'terciopelo', antes: 550, ahora: 385, foto: `${BF}italia-matrimonial-gris.webp` },
+  { id: 31, modelo: 'Manila', medida: 'Queen', color: 'gris 02', tela: 'chenille paño', antes: 520, ahora: 365, foto: `${BF}manila-queen-gris02.webp` },
+  { id: 31, modelo: 'Manila', medida: 'Queen', color: 'gris oscuro', tela: 'lino', antes: 520, ahora: 365, foto: `${BF}manila-queen-lino.webp` },
+  { id: 24, modelo: 'Hamburgo', medida: 'Queen', color: 'gris 02', tela: 'chenille paño', antes: 1060, ahora: 745, foto: `${BF}hamburgo-queen-gris02.webp` },
+  { id: 24, modelo: 'Hamburgo', medida: 'Queen', color: 'gris 01', tela: 'terciopelo', antes: 1060, ahora: 745, foto: `${BF}hamburgo-queen-gris01.webp` },
+  { id: 24, modelo: 'Hamburgo', medida: 'Queen', color: 'gris azulado', tela: 'marmolizado', antes: 1060, ahora: 745, foto: `${BF}hamburgo-queen-azulado.webp` },
+  { id: 6, modelo: 'Bali', medida: 'Queen', color: 'beige', tela: 'chenille paño', antes: 990, ahora: 695, foto: `${BF}bali-queen.webp` },
+  { id: 40, modelo: 'Paris', medida: 'Queen', color: 'gris 01', tela: 'chenille paño', antes: 1100, ahora: 770, foto: `${BF}paris-queen-1100.webp`, fotoNota: 'En la foto, la beige (ya vendida): queda en gris 01' },
+  { id: 40, modelo: 'Paris', medida: 'Queen', color: 'gris 01', tela: 'chenille paño', antes: 930, ahora: 650, foto: `${BF}paris-queen-gris.webp` },
+  { id: 21, modelo: 'Florida', medida: 'Queen', color: 'gris', tela: 'veteado', antes: 850, ahora: 595, foto: `${BF}florida-queen-gris.webp` },
+  { id: 22, modelo: 'Georgia', medida: 'Queen', color: 'plata', tela: 'cedritos', antes: 665, ahora: 465, foto: `${BF}georgia-queen.webp` },
+  { id: 53, modelo: 'Bruselas', medida: 'King', color: 'gris azulado', tela: '', antes: 1020, ahora: 715, foto: `${BF}bruselas-king-azulado.webp` },
+  { id: 53, modelo: 'Bruselas', medida: 'King', color: 'crema', tela: 'mirandela', antes: 1020, ahora: 715, foto: `${BF}bruselas-king-crema.webp` },
+  { id: null, modelo: 'Lyon', medida: 'King', color: 'gris', tela: 'veteado', antes: 755, ahora: 530, foto: `${BF}lyon-king.webp` },
+];
+BLACK_FRIDAY.ofertas = OFERTAS_BLACK_FRIDAY;
+
+/**
+ * Todos los montos REF de la promo: los de antes, los de oferta, el ahorro de cada pieza (el PDF del Black Friday lo dice:
+ * «AHORRO 155») y los copetes (catalogo.js los acepta en el texto).
+ */
 export function montosDeLaPromo() {
-  return PROMO ? [...PROMO.ofertas.flatMap((o) => [o.antes, o.ahora]), ...PROMO.copetes.map((c) => c.precio)] : [];
+  return PROMO ? [...PROMO.ofertas.flatMap((o) => [o.antes, o.ahora, o.antes - o.ahora]), ...PROMO.copetes.map((c) => c.precio)] : [];
 }
 
 const plano = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
@@ -212,37 +260,71 @@ export function ofertasDelModelo(id, medida = '') {
   if (!grupos.size) return '';
   const lista = [...grupos.values()]
     .map((g) => `${g[0].medida} ${describirPiezas(g)}, a REF ${conPuntos(g[0].ahora)} (antes REF ${conPuntos(g[0].antes)})`);
-  return `🏷️ En stock con descuento: ${lista.join('; ')}.`;
+  return `${PROMO?.tipo === 'black-friday' ? '🖤 En stock con Black Friday' : '🏷️ En stock con descuento'}: ${lista.join('; ')}.`;
 }
 
 const linea = (o) => `- ${o.id ? `[${o.id}] ` : ''}${o.modelo} · ${o.medida} · ${describirPiezas([o])}: REF ${o.antes} → REF ${o.ahora}`
+  + `${PROMO?.tipo === 'black-friday' ? ` (ahorra REF ${o.antes - o.ahora})` : ''}`
   + `${o.id ? '' : ' (no está en el CATÁLOGO: solo existe esta pieza; no la pongas en "productos")'}`;
 
 /** La sección PROMOCIÓN VIGENTE del Black Friday. */
 function blackFridayParaPrompt(p) {
-  const piezas = p.ofertas.length
-    ? `Piezas en stock del Black Friday (precio normal → precio Black Friday):\n${p.ofertas.map(linea).join('\n')}`
-    : `Todavía no tienes la lista de las piezas en stock ni de los best seller: si preguntan cuáles son, dile que una asesora
-le muestra lo que hay disponible ahora mismo (deriva, área home, con lo que busca en el resumen). No nombres piezas.`;
-  return `PROMOCIÓN VIGENTE: BLACK FRIDAY DEKOG («72 horas off», del jueves 26 al sábado 28 de noviembre de 2026)
-- ${p.stock} % off en TODO nuestro stock (piezas ya fabricadas, hasta agotar existencia) y en nuestros best seller.
-- ${p.personalizado} % off en pedidos personalizados: lo que se fabrica a pedido, cualquier modelo del CATÁLOGO en la
-  medida, la tela y el color que el cliente elija (también los diseños a la medida).
-- Termina el sábado 28 de noviembre a la medianoche: después vuelven los precios normales.
-${piezas}
+  if (!p.ofertas.length) {
+    return `${encabezadoBlackFriday(p)}
+Todavía no tienes la lista de las piezas en stock ni de los best seller: si preguntan cuáles son, dile que una asesora
+le muestra lo que hay disponible ahora mismo (deriva, área home, con lo que busca en el resumen). No nombres piezas.
 Cómo usarlo:
-- Es lo más importante de estos días. Si preguntan por promociones, descuentos, ofertas, Black Friday o por un precio,
-  cuéntalo con entusiasmo y elegancia (por ejemplo: «¡y estás de suerte: es Black Friday en Dekog! ✨»), en una o dos
-  frases, sin exagerar ni repetirlo en cada mensaje: a cada cliente nuevo el sistema ya le manda un mensaje con él.
+${reglasBlackFriday(p)}
 - Precios: da SIEMPRE el precio del CATÁLOGO y di qué descuento le toca: ${p.personalizado} % si se fabrica a pedido,
   ${p.stock} % si es una pieza en stock. NO calcules tú el precio con descuento, el ahorro ni un total con descuento (el
   sistema no los conoce y saldrían mal): el monto final con el Black Friday se lo confirma una asesora al apartar.
+- En "oferta", siempre 0.`;
+  }
+  return `${encabezadoBlackFriday(p)}
+LA COLECCIÓN EN STOCK DEL BLACK FRIDAY (${p.ofertas.length} camas ya fabricadas, cada una única, en la medida, el color y
+la tela que se indican; precio normal → precio Black Friday, y lo que se ahorra):
+${p.ofertas.map(linea).join('\n')}
+Fuera de esta lista no hay piezas en stock: todo lo demás (los otros modelos y medidas, y todos los sofás, mesas y puffs)
+se fabrica a pedido y lleva el ${p.personalizado} %, no el ${p.stock} %. Si pregunta si un modelo es best seller, una asesora le
+confirma si entra en el ${p.stock} %.
+Cómo usarlo:
+${reglasBlackFriday(p)}
+- «Ya fabricada» NO quiere decir entrega inmediata: nunca escribas «entrega inmediata», «lista para entregar» ni «te la
+  llevas hoy»; di que está en stock y que la entrega la coordina una asesora.
+- Si pregunta qué hay en stock o qué tienen en el Black Friday, nombra 2 o 3 piezas de la lista que le sirvan (por su
+  medida, si la dijo), cada una con su medida, color, tela, su precio Black Friday y su precio de antes (por ejemplo:
+  «la Hamburgo Queen gris 02 en chenille paño, a REF 745 en vez de REF 1.060: ahorras REF 315»), y dile que en la web
+  están todas con sus fotos (el enlace lo agrega el sistema). No marques vitrina para eso.
+- Si pregunta por un modelo que tiene piezas en la lista, dale su precio del CATÁLOGO a pedido (con el
+  ${p.personalizado} % del Black Friday si se fabrica) y cuéntale también de la pieza en stock, con su medida, color, tela
+  y precio Black Friday. Si pide una medida que no está en stock, dile cuáles sí lo están.
+- Precios de las piezas en stock: los de la lista, tal cual (el precio Black Friday, el de antes y el ahorro). Para lo
+  que se fabrica a pedido, da el precio del CATÁLOGO y di que lleva ${p.personalizado} % off: NO calcules tú ese precio con
+  descuento ni un total con descuento (saldría mal): el monto final se lo confirma una asesora al apartar.
+- Para que la tarjeta muestre la pieza en stock, pon el modelo en "productos" con la medida de esa pieza y en "oferta" su
+  precio Black Friday (por ejemplo 745). Las piezas sin número entre corchetes (Zoe, Nube, Toledo y Lyon) no están en el
+  CATÁLOGO: nómbralas con su precio, pero no las pongas en "productos". En cualquier otro caso, oferta = 0.
+- Las piezas en stock van tal cual: no se cambian de tela, color ni box (si quiere otra cosa, es un pedido personalizado
+  con el ${p.personalizado} %). Describe cada pieza SOLO con lo que dice su renglón: el box solo lo nombras en las que
+  lo dicen entre paréntesis (no se lo atribuyas a otra pieza del mismo modelo). Copia el ahorro de su renglón, nunca otro
+  número. Si preguntan cuáles son los best seller, una asesora le confirma cuáles entran.
+- Cada pieza es única y se venden rápido: si quiere una, ofrécele que una asesora le confirme que sigue disponible y se
+  la aparte (derivar, área home, con «Black Friday», la pieza y su precio Black Friday en el resumen).`;
+}
+
+const encabezadoBlackFriday = (p) => `PROMOCIÓN VIGENTE: BLACK FRIDAY DEKOG («72 horas off», del jueves 26 al sábado 28 de noviembre de 2026)
+- ${p.stock} % off en TODO nuestro stock (piezas ya fabricadas, hasta agotar existencia) y en nuestros best seller.
+- ${p.personalizado} % off en pedidos personalizados: lo que se fabrica a pedido, cualquier modelo del CATÁLOGO en la
+  medida, la tela y el color que el cliente elija (también los diseños a la medida).
+- Termina el sábado 28 de noviembre a la medianoche: después vuelven los precios normales.`;
+
+const reglasBlackFriday = (p) => `- Es lo más importante de estos días. Si preguntan por promociones, descuentos, ofertas, Black Friday o por un precio,
+  cuéntalo con entusiasmo y elegancia (por ejemplo: «¡y estás de suerte: es Black Friday en Dekog! ✨»), en una o dos
+  frases, sin exagerar ni repetirlo en cada mensaje: a cada cliente nuevo el sistema ya le manda un mensaje con él.
 - Si quiere aprovecharlo, ofrécele que una asesora se lo confirme y se lo aparte con el 50 % de anticipo antes del
   sábado (derivar, área home, con «Black Friday» y el modelo en el resumen).
 - No prometas entrega inmediata ni plazos, tampoco de las piezas en stock: el día de la entrega lo coordina una asesora.
-- El enlace del Black Friday lo agrega el sistema cuando preguntan por las ofertas: no lo escribas tú.
-- En "oferta", siempre 0${p.ofertas.length ? ', salvo una pieza en stock de la lista de arriba (su precio Black Friday)' : ''}.`;
-}
+- El enlace del Black Friday lo agrega el sistema cuando preguntan por las ofertas: no lo escribas tú.`;
 
 /** La sección PROMOCIÓN VIGENTE del prompt (vacía si no hay promo). */
 export function promoParaPrompt() {
@@ -303,6 +385,11 @@ export function pideCatalogoDeOfertas(texto) {
 // ── El mensaje de la promo que va después de la bienvenida (una vez por cliente y por promo) ──────────────────────
 const PIE = 'Si te gusta alguna, escríbeme su nombre y te ayudo 💛';
 
+/** «🛏️ *33 camas en stock* con precio Black Friday: desde *REF 340* y ahorros de hasta *REF 330*.» */
+const coleccionEnStock = (p, n) => `🛏️ ${n(`${p.ofertas.length} camas en stock`)} con precio Black Friday: desde ${
+  n(`REF ${conPuntos(Math.min(...p.ofertas.map((o) => o.ahora)))}`)} y ahorros de hasta ${
+  n(`REF ${conPuntos(Math.max(...p.ofertas.map((o) => o.antes - o.ahora)))}`)}.`;
+
 /** El Black Friday en WhatsApp e Instagram: lo primero que recibe cada cliente esos días. `formato`: *negritas* de WhatsApp. */
 export function textoBlackFriday(p, { formato = false, conEnlace = false } = {}) {
   const n = (t) => (formato ? `*${t}*` : t);
@@ -312,11 +399,12 @@ export function textoBlackFriday(p, { formato = false, conEnlace = false } = {})
     '',
     `🔥 ${n(`${p.stock} % OFF`)} en todo nuestro stock y en nuestros best seller`,
     `🛋️ ${n(`${p.personalizado} % OFF`)} en pedidos personalizados, hechos a tu medida`,
+    ...(p.ofertas.length ? ['', coleccionEnStock(p, n)] : []),
     '',
     `⏳ Solo ${p.cierre.replace('sábado 28 de noviembre', n('sábado 28 de noviembre'))}.`,
     '',
-    conEnlace ? `Mira el Black Friday aquí 👇\n${p.enlace}\n\nEscríbeme el modelo que te enamoró y te ayudo a apartarlo 💛`
-      : `Toca «${p.boton}» o escríbeme el modelo que te enamoró: te ayudo a apartarlo 💛`,
+    conEnlace ? `Mira el Black Friday y la colección en stock aquí 👇\n${p.enlace}\n\nEscríbeme el modelo que te enamoró y te ayudo a apartarlo 💛`
+      : `Toca «${p.boton}» para verlas todas con sus fotos, o escríbeme el modelo que te enamoró: te ayudo a apartarlo 💛`,
   ].join('\n');
 }
 

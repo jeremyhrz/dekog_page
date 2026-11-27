@@ -253,6 +253,13 @@ export function montosInventados(texto, { ids = [], delCliente = [] } = {}) {
   for (const patron of monedas) {
     for (const m of texto.matchAll(patron)) revisar(m[1], m[0], m.index);
   }
+  // Un ahorro solo puede ser el de una pieza en stock de la promo (antes − ahora): «ahorras REF 745» en la Hamburgo Queen,
+  // que ahorra REF 315, pasaba porque 745 es un precio válido (27-nov).
+  const ahorros = new Set((promoActiva()?.ofertas ?? []).map((o) => o.antes - o.ahora));
+  for (const m of texto.matchAll(/\bahorr[a-záéíóú]*\s+(?:de\s+|unos\s+)?(?:REF\.?\s*:?\s*\$?\s*(\d[\d.,]*)|(\d[\d.,]*)\s*REF\b)/gi)) {
+    const n = leerMonto(m[1] ?? m[2]);
+    if (Number.isFinite(n) && !ahorros.has(n)) malos.push(m[0].trim().replace(/[.,]+$/, ''));
+  }
   for (const m of texto.matchAll(/(?:\bBs\.?|bol[ií]vares)\s*\d[\d.,]*|\d[\d.,]*\s*(?:\bBs\b\.?|bol[ií]vares)/gi)) malos.push(m[0].trim());
   const promo = promoActiva();
   for (const m of texto.matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)) {

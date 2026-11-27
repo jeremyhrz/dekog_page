@@ -61,6 +61,93 @@ function Oferta({ porcentaje, rotulo, texto }) {
   );
 }
 
+const DORADO = 'linear-gradient(100deg, #c9a24b, #f3dfa2 45%, #d6b46a)';
+const conRef = (n) => `REF ${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+const MEDIDAS = ['Individual', 'Matrimonial', 'Queen', 'King'];
+const VISIBLES = 8; // en el teléfono, 4 filas; «Ver todas» muestra el resto
+
+/** Una pieza en stock: la foto del PDF, el precio de antes tachado, el del Black Friday, el ahorro y «La quiero». */
+function Pieza({ o, porcentaje }) {
+  const tela = [o.color, o.tela].filter(Boolean).join(' en ');
+  const texto = `Hola, quiero la ${o.modelo} ${o.medida} ${tela}${o.nota ? ` (${o.nota})` : ''} del Black Friday, a ${conRef(o.ahora)} 🖤`;
+  return (
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#d6b46a]/30 bg-[#12100d] text-left shadow-[0_24px_50px_-32px_rgba(214,180,106,.55)]">
+      <div className="relative bg-white">
+        <img src={o.foto} alt={`Cama ${o.modelo} ${o.medida}, ${tela}`} width="720" height="540" loading="lazy" decoding="async"
+          className="block h-auto w-full" />
+        <span className="absolute left-2 top-2 rounded-full px-2 py-[3px] text-[10px] font-extrabold tracking-[0.08em] text-[#1a1408] shadow sm:text-[11px]"
+          style={{ backgroundImage: DORADO }}>-{porcentaje}%</span>
+      </div>
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#e5cf95]/80 sm:text-[10px]">{o.medida}</p>
+        <h4 className="mt-0.5 break-words text-[21px] font-bold leading-tight sm:text-[25px]" style={{ ...BODONI, ...ORO }}>{o.modelo}</h4>
+        <p className="mt-1 text-[11.5px] leading-snug text-[#f4f0ec]/70 first-letter:uppercase sm:text-[13px]">
+          {tela}{o.nota ? `, ${o.nota}` : ''}
+        </p>
+        {o.fotoNota && <p className="mt-1 text-[10.5px] italic leading-snug text-[#e5cf95]/75 sm:text-[11.5px]">{o.fotoNota}</p>}
+        <div className="mt-auto pt-3">
+          <p className="text-[11px] text-[#f4f0ec]/45 line-through sm:text-[12px]">{conRef(o.antes)}</p>
+          <p className="text-[19px] font-bold leading-none tabular-nums text-[#f3dfa2] sm:text-[23px]">{conRef(o.ahora)}</p>
+          <p className="mt-1.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#e5cf95] sm:text-[10.5px]">Ahorras {conRef(o.antes - o.ahora)}</p>
+          <a {...propsWhatsapp(texto)} aria-label={`La quiero: ${o.modelo} ${o.medida} ${tela}`}
+            className="mt-3 flex min-h-[42px] items-center justify-center gap-1.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#1a1408] transition active:scale-[0.98] sm:text-[11px]"
+            style={{ backgroundImage: DORADO }}>
+            <IconoWhatsapp size={14} />
+            La quiero
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** «La colección en stock»: las piezas del PDF del Black Friday, por medida. */
+function Coleccion({ piezas, porcentaje }) {
+  const [medida, setMedida] = useState('');
+  const [todas, setTodas] = useState(false);
+  const filtradas = medida ? piezas.filter((o) => o.medida === medida) : piezas;
+  const vistas = todas ? filtradas : filtradas.slice(0, VISIBLES);
+  const opciones = [['', 'Todas', piezas.length], ...MEDIDAS.map((m) => [m, m, piezas.filter((o) => o.medida === m).length])]
+    .filter(([, , n]) => n > 0);
+  return (
+    <div id="black-friday-stock" className="mt-20 w-full max-w-[1120px] px-2 sm:mt-24 sm:px-0" style={{ scrollMarginTop: 72 }}>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#e5cf95] sm:text-[12px] sm:tracking-[0.45em]">Solo en stock · hasta agotar existencia</p>
+      <h3 className="mt-3 text-[clamp(30px,9vw,40px)] font-semibold italic leading-tight sm:text-[54px]" style={{ ...BODONI, ...ORO }}>
+        La colección en stock
+      </h3>
+      <p className="mx-auto mt-3 max-w-[560px] text-[13.5px] leading-relaxed text-[#f4f0ec]/75 sm:text-[15px]">
+        {piezas.length} camas ya fabricadas, cada una única, con el {porcentaje}&nbsp;% del Black Friday ya aplicado.
+      </p>
+      <div className="mx-auto mt-7 flex max-w-full flex-wrap justify-center gap-2" role="group" aria-label="Filtrar por medida">
+        {opciones.map(([valor, nombre, n]) => {
+          const activa = medida === valor;
+          return (
+            <button key={nombre} type="button" aria-pressed={activa} onClick={() => { setMedida(valor); setTodas(false); }}
+              className={`min-h-[40px] rounded-full border px-4 text-[10.5px] font-bold uppercase tracking-[0.16em] transition sm:text-[11px] ${activa
+                ? 'border-transparent text-[#1a1408]' : 'border-[#d6b46a]/45 text-[#f3dfa2] hover:bg-white/[0.06]'}`}
+              style={activa ? { backgroundImage: DORADO } : undefined}>
+              {nombre} <span className={activa ? 'opacity-70' : 'text-[#e5cf95]/60'}>· {n}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-9 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+        {vistas.map((o) => <Pieza key={o.foto} o={o} porcentaje={porcentaje} />)}
+      </div>
+      {filtradas.length > VISIBLES && (
+        <button type="button" onClick={() => setTodas((t) => !t)}
+          className="mx-auto mt-8 flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#d6b46a]/60 px-7 text-[11px] font-bold uppercase tracking-[0.2em] text-[#f3dfa2] transition hover:bg-white/[0.06] active:scale-[0.98]">
+          {todas ? 'Ver menos' : `Ver las ${filtradas.length} piezas`}
+          <ArrowDown className={`h-4 w-4 transition ${todas ? 'rotate-180' : ''}`} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
+      <p className="mx-auto mt-6 max-w-[560px] text-[12px] leading-relaxed text-[#f4f0ec]/55 sm:text-[13px]">
+        Cada pieza es única: una asesora te confirma la disponibilidad y te la aparta con el 50 % de anticipo.
+      </p>
+    </div>
+  );
+}
+
 function SeccionBlackFriday({ promo, onVerCatalogo }) {
   const falta = useFalta(promo.fin);
   if (!falta || !promoEnFechas(promo)) return null;
@@ -111,10 +198,14 @@ function SeccionBlackFriday({ promo, onVerCatalogo }) {
         </motion.div>
 
         <motion.div {...aparece(0.4)} className="mt-10 flex w-full max-w-[520px] flex-col gap-3 sm:flex-row">
-          <button type="button" onClick={onVerCatalogo}
+          {/* Con la colección en stock, el botón baja a ella; sin ella, al catálogo (justo debajo de la sección). */}
+          <button type="button"
+            onClick={promo.ofertas.length
+              ? () => document.getElementById('black-friday-stock')?.scrollIntoView({ behavior: 'smooth' })
+              : onVerCatalogo}
             className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full px-6 text-[11px] font-bold uppercase tracking-[0.22em] text-[#1a1408] shadow-[0_10px_40px_-12px_rgba(214,180,106,.7)] transition active:scale-[0.98]"
-            style={{ backgroundImage: 'linear-gradient(100deg, #c9a24b, #f3dfa2 45%, #d6b46a)' }}>
-            Ver el catálogo
+            style={{ backgroundImage: DORADO }}>
+            {promo.ofertas.length ? 'Ver la colección' : 'Ver el catálogo'}
             <ArrowDown className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
           </button>
           <a {...propsWhatsapp('Hola, quiero aprovechar el Black Friday de Dekog 🖤')}
@@ -123,6 +214,8 @@ function SeccionBlackFriday({ promo, onVerCatalogo }) {
             Apartar el mío
           </a>
         </motion.div>
+
+        {promo.ofertas.length > 0 && <Coleccion piezas={promo.ofertas} porcentaje={promo.stock} />}
       </div>
     </section>
   );

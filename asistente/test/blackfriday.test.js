@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { SIN_BLACK_FRIDAY } from './ayuda.js';
 import { config } from '../src/lib/config.js';
 import {
-  PROMO, BLACK_FRIDAY, promoActiva, promoEnFechas, pideOfertas, textoDeLaPromo, ofertasDe, montosDeLaPromo,
+  PROMO, BLACK_FRIDAY, promoActiva, promoEnFechas, pideOfertas, textoDeLaPromo, ofertasDe, montosDeLaPromo, textoBlackFriday,
 } from '../src/lib/promo.js';
 import { montosInventados } from '../src/lib/catalogo.js';
 import { sistemaPara } from '../src/lib/prompt.js';
@@ -30,14 +30,45 @@ test('Black Friday: lo que sabe el asistente (los dos descuentos, el cierre y qu
     assert.match(s, /PROMOCIÓN VIGENTE: BLACK FRIDAY DEKOG/);
     assert.match(s, /30 % off en TODO nuestro stock[\s\S]*best seller/);
     assert.match(s, /15 % off en pedidos personalizados/);
-    assert.match(s, /NO calcules tú el precio con descuento/);
+    assert.match(s, /NO calcules tú ese precio con\s+descuento/);
     assert.match(s, /es Black Friday \(30 % en el stock/); // regla 6
     assert.match(s, /los del Black Friday: 30 %/); // regla 8
     assert.doesNotMatch(s, /hasta 20 %|catálogo de ofertas «Mobiliario en stock»/); // nada de la promo de octubre
+    // La colección en stock (PDF del 27-nov): cada pieza con su precio de antes, el del Black Friday y el ahorro.
+    assert.match(s, /LA COLECCIÓN EN STOCK DEL BLACK FRIDAY \(33 camas/);
+    assert.match(s, /\[24\] Hamburgo · Queen · gris 02 en chenille paño: REF 1060 → REF 745 \(ahorra REF 315\)/);
+    assert.match(s, /Lyon · King · gris en veteado: REF 755 → REF 530 \(ahorra REF 225\) \(no está en el CATÁLOGO/);
   }
   assert.ok(politicas.some((p) => p.startsWith('Descuentos y promociones: es Black Friday en Dekog hasta el sábado 28')));
-  // Sin lista de piezas todavía: ninguna pieza en oferta ni montos de oferta.
-  assert.deepEqual([ofertasDe(48), montosDeLaPromo()], [[], []]);
+  delete config.PROMO;
+  try {
+    assert.deepEqual(ofertasDe(48).map((o) => [o.medida, o.antes, o.ahora]), [['Matrimonial', 495, 350]]); // la individual se vendió
+    assert.ok(montosDeLaPromo().includes(315));
+  } finally {
+    config.PROMO = 'no';
+  }
+});
+
+test('Black Friday: la colección es la del PDF (sin las vendidas), el 30 % redondeado y una foto por pieza', () => {
+  const o = BLACK_FRIDAY.ofertas;
+  assert.equal(o.length, 33);
+  for (const p of o) {
+    // El 30 % redondeado (la Manila con box nube, 635 → 450, es la más lejos).
+    assert.ok(Math.abs(p.antes * 0.7 - p.ahora) <= 6, `${p.modelo} ${p.medida}: ${p.antes} → ${p.ahora}`);
+    assert.ok(leer(`public${p.foto}`).subarray(8, 12).toString() === 'WEBP', p.foto);
+  }
+  assert.equal(new Set(o.map((p) => p.foto)).size, o.length);
+  const vendidas = [['Toronto', 'Individual'], ['Milan', 'Matrimonial'], ['Florida', 'Queen', 'crema'], ['Barcelona', 'Queen'],
+    ['Manila', 'Queen', 'gris 01'], ['Paris', 'Queen', 'beige']];
+  for (const [modelo, medida, color] of vendidas) {
+    assert.ok(!o.some((p) => p.modelo === modelo && p.medida === medida && (!color || p.color === color)), `${modelo} ${medida} ${color ?? ''}`);
+  }
+});
+
+test('Black Friday: el primer mensaje anuncia la colección en stock (cuántas, desde cuánto y el mayor ahorro)', () => {
+  const texto = textoBlackFriday(BLACK_FRIDAY, { formato: true });
+  assert.match(texto, /🛏️ \*33 camas en stock\* con precio Black Friday: desde \*REF 340\* y ahorros de hasta \*REF 330\*/);
+  assert.match(texto, /Toca «Ver el Black Friday» para verlas todas con sus fotos/);
 });
 
 test('Black Friday: el 30 % y el 15 % se pueden decir; otro descuento sigue siendo inventado', { skip: SIN_BLACK_FRIDAY }, () => {
@@ -46,6 +77,11 @@ test('Black Friday: el 30 % y el 15 % se pueden decir; otro descuento sigue sien
     assert.deepEqual(montosInventados('¡Es Black Friday! 30 % off en todo el stock y 15 % off en pedidos personalizados.'), []);
     assert.deepEqual(montosInventados('La Toronto Queen cuesta REF 550 y, por Black Friday, tiene 15 % de descuento.'), []);
     assert.deepEqual(montosInventados('Te hago un 40 % de descuento.'), ['40 %']);
+    // Una pieza de la colección en stock: su precio Black Friday, el de antes y el ahorro (los del PDF) valen.
+    assert.deepEqual(montosInventados('Con el Black Friday, la Hamburgo Queen gris 02 en stock está a REF 745 en vez de REF 1.060: ahorras REF 315.'), []);
+    assert.deepEqual(montosInventados('La Hamburgo Queen en stock te queda en REF 742 por Black Friday.'), ['REF 742']); // 1060 x 0,7: no la calcula
+    // El ahorro tiene que ser el de una pieza: «ahorras REF 745» (su precio, no su ahorro) lo dijo la IA el 27-nov.
+    assert.deepEqual(montosInventados('Por Black Friday, la Hamburgo Queen en stock está a REF 745 y ahorras REF 745.'), ['ahorras REF 745']);
     assert.deepEqual(montosInventados('La Toronto Queen te queda en REF 467,50 con el Black Friday.'), ['REF 467,50']); // no calcula
   } finally {
     config.PROMO = 'no';
