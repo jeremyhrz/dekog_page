@@ -74,7 +74,8 @@ const estadoWa = (tel) => env.CONVERSACIONES.get(`wa:PHONE123:${tel}`, 'json');
 // Lo que manda un «Hola» de un cliente nuevo: el saludo y, si hay promo vigente (lib/promo.js), también la promo.
 const POR_VUELTA = PROMO ? 2 : 1;
 // El Black Friday sale ANTES de la respuesta (lo primero que ve el cliente); la promo de stock, después.
-const CON_PROMO_EN_ORDEN = (respuesta, promo) => (!PROMO ? [respuesta] : PROMO.tipo === 'black-friday' ? [promo, respuesta] : [respuesta, promo]);
+// Diciembre (con `nombre`) también va primero: «lo mismo que el Black Friday».
+const CON_PROMO_EN_ORDEN = (respuesta, promo) => (!PROMO ? [respuesta] : PROMO.tipo === 'black-friday' || PROMO.nombre ? [promo, respuesta] : [respuesta, promo]);
 
 test('Cupo: «Hola» de un cliente nuevo → el saludo (y la promo, si hay), y el contador con UNA escritura', async () => {
   env = { CONVERSACIONES: kvConLimite() };

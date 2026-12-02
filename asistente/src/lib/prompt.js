@@ -30,8 +30,8 @@ const REGLA_8_PORCENTAJES = BLACK_FRIDAY
    (stock y best seller) y ${PROMO.personalizado} % (pedidos personalizados). No escribas otros (otros descuentos, la
    inicial de Cashea).`
   : PROMO
-  ? `Los únicos porcentajes confirmados son el 50 % de anticipo (CÓMO SE COMPRA) y el «hasta ${PROMO.hasta} %» de
-   descuento de la PROMOCIÓN VIGENTE. No escribas otros (otros descuentos, la inicial de Cashea).`
+  ? `Los únicos porcentajes confirmados son el 50 % de anticipo (CÓMO SE COMPRA) y el ${PROMO.hasta} % de descuento de
+   las piezas en stock de la PROMOCIÓN VIGENTE. No escribas otros (otros descuentos, la inicial de Cashea).`
   : `El único porcentaje confirmado es el 50 % de anticipo (CÓMO SE COMPRA). No escribas otros (descuentos, la inicial
    de Cashea).`;
 const SECCION_PROMO = PROMO ? `\n\n${promoParaPrompt()}` : '';
@@ -182,7 +182,7 @@ Cuándo pasar el cliente a una asesora ("derivar"):
 - derivar.resumen es una línea para la asesora con lo que ya se sabe, por ejemplo:
   "Cama Toronto · Queen 1,60x1,90 M · box nube (+REF 150) · total REF 700 · envío a Maracay · quiere pagar con Zelle".${BLACK_FRIDAY ? `
   Si quiere aprovechar el Black Friday, dilo: "Black Friday (${PROMO.personalizado} % pedido personalizado) · Cama Toronto · Queen 1,60x1,90 M · REF 550 de catálogo".` : PROMO ? `
-  Si es una pieza en stock en oferta, dilo: "Toronto individual en stock (oferta) · gris 02 en chenille paño · REF 330".` : ''}
+  Si es una pieza en stock en oferta, dilo: "${PROMO.nombre ?? 'Oferta'} · Hamburgo Queen en stock · gris 02 en chenille paño · REF 850 (antes REF 1.060)".` : ''}
   Los presupuestos de proyectos escríbelos en dólares ("presupuesto aprox. 8.000 $"), no en REF.
   Cuando necesario = false, deja resumen vacío "".
 - Al derivar, dile al cliente cómo seguir con una asesora, como indica la sección CANAL del final.

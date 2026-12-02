@@ -574,9 +574,9 @@ async function procesar(valor, mensaje, env, vuelta) {
   // texto de la IA (antes el pie de foto cortaba por el final y lo primero que se perdía eran los precios en Bs).
   const cola = [precios, asesorasDelPase].filter(Boolean).join('\n\n');
   const libre = 1024 - cola.length - 2; // lo que le queda al texto de la IA en el pie de foto
-  // El Black Friday va ANTES de la respuesta: es lo primero que ve cada cliente esos días (pedido del 26-nov). Otra promo
-  // (la de stock) va después de la bienvenida, como siempre.
-  const promoPrimero = promoActiva()?.tipo === 'black-friday';
+  // La promo va ANTES de la respuesta: es lo primero que ve cada cliente (Black Friday, 26-nov; diciembre, 2-dic: «lo
+  // mismo que el Black Friday»). La de octubre (sin `nombre`) iba después de la bienvenida.
+  const promoPrimero = Boolean(promoActiva()?.tipo === 'black-friday' || promoActiva()?.nombre);
   if (promoPrimero) await enviarPromoSiToca(env, vuelta, base, clave, estado);
   let enviado = false;
   let dicho; // lo que le llegó del texto (el pie o la lista pueden recortarlo): eso queda en el historial
