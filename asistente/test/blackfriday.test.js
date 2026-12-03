@@ -128,14 +128,14 @@ test('Black Friday: el flyer es JPEG de verdad (1080 x 1080, sin perfil ICC) y s
   assert.equal(BLACK_FRIDAY.imagenWeb, '/promo/black-friday-lunes.webp');
 });
 
-test('Black Friday en la web: la sección de la portada, ?black-friday, la marca de las tarjetas y el chat', () => {
+test('Black Friday en la web: la sección de la portada, ?black-friday, la marca de las tarjetas y el chat', { skip: SIN_BLACK_FRIDAY }, () => {
   const home = String(leer('src/pages/Home.jsx'));
-  assert.ok(home.indexOf('<BlackFriday') > home.indexOf('<HeroSlider') && home.indexOf('<BlackFriday') < home.indexOf('<Catalogo'));
+  assert.ok(home.indexOf('<PromoPortada') > home.indexOf('<HeroSlider') && home.indexOf('<PromoPortada') < home.indexOf('<Catalogo'));
   assert.match(home, /has\('black-friday'\)/);
-  const seccion = String(leer('src/components/BlackFriday.jsx'));
-  assert.match(seccion, /id="black-friday"/);
+  const seccion = String(leer('src/components/PromoPortada.jsx'));
+  assert.match(seccion, /id=\{w\.ancla\}/);
   assert.match(seccion, /promoEnFechas\(promo\)/); // desaparece al terminar
-  assert.match(String(leer('src/components/ProductCard.jsx')), /Black Friday · hasta -\{BLACK_FRIDAY\.stock\}%/);
+  assert.match(String(leer('src/components/ProductCard.jsx')), /Black Friday · hasta -\$\{PROMO\.stock\}%/);
   assert.match(String(leer('src/components/asistente/AsistentePanel.jsx')), /¡Es Black Friday en Dekog!/);
 });
 

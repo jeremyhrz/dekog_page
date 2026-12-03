@@ -5,8 +5,8 @@
  * `ruta` es location.pathname, que llega codificado: /ofertas%E2%81%A3.
  *
  *   'asesoras'      /a, /a/… o /a con algo pegado: los WhatsApp de las dos asesoras
- *   'ofertas'       /ofertas, sola o con algo pegado: va al catálogo. La promo terminó el 3-nov y su página se quitó,
- *                   pero los mensajes y las publicaciones viejas siguen trayendo el enlace
+ *   'ofertas'       /ofertas, sola o con algo pegado: si hay promo con página de ofertas vigente va a
+ *                   /ofertas.html; cuando no hay promo vigente, va al catálogo
  *   'no-encontrada' todo lo demás
  */
 export function rutaDesconocida(ruta) {

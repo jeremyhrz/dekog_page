@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!--
+    dekog.net/ofertas (vercel.json): el catálogo de ofertas de diciembre que envía el asistente en WhatsApp,
+    Instagram y la web (asistente/src/lib/promo.js). Página estática liviana: abre al instante, muestra el flyer,
+    el botón de descarga del PDF (/promo/mobiliario-en-stock.pdf), las dos asesoras y las 21 páginas del catálogo
+    dentro de la misma página sin depender de visores externos. Sin redirecciones JS: las etiquetas og:* arman
+    la vista previa en Instagram y WhatsApp.
+  -->
+  <title>Ofertas de diciembre · Dekog Home</title>
+  <meta name="description" content="20 % de descuento en mobiliario en stock del 1 al 31 de diciembre: 32 camas ya fabricadas hasta agotar existencia. No aplica a pedidos personalizados.">
+  <meta name="theme-color" content="#FDFCFA">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Dekog Home">
+  <meta property="og:locale" content="es_VE">
+  <meta property="og:title" content="Ofertas de diciembre · 20 % OFF en stock · Dekog Home">
+  <meta property="og:description" content="20 % de descuento en mobiliario en stock todo diciembre. Solo camas ya fabricadas. No aplica a pedidos personalizados.">
+  <meta property="og:url" content="https://www.dekog.net/ofertas">
+  <meta property="og:image" content="https://www.dekog.net/promo/ofertas-og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ofertas de diciembre en Dekog Home: 20 % OFF en mobiliario en stock">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="/258894739_605232457186188_7067910400417702663_n.png">
+  <link rel="preload" href="/fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: 'Playfair Display';
+      font-style: normal;
+      font-display: swap;
+      font-weight: 400 900;
+      src: url('/fonts/playfair-display-latin-wght-normal.woff2') format('woff2');
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f4f0ec;
+      color: #1a1a1a;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: inherit; }
+
+    /* Barra superior discreta */
+    .barra {
+      background: #FDFCFA;
+      border-bottom: 1px solid rgba(184, 145, 63, 0.25);
+    }
+    .barra-in {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .marca {
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+    }
+    .marca strong {
+      font-weight: 300;
+      font-size: 20px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .marca span {
+      margin-top: 4px;
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #6b6b6b;
+    }
+    .volver {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #4a4a4a;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(26, 26, 26, 0.14);
+      white-space: nowrap;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .volver:hover { background: #1a1a1a; color: #FDFCFA; }
+
+    .contenedor {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 14px 56px;
+    }
+
+    /* Bloque principal editorial */
+    .hero {
+      position: relative;
+      background: #FDFCFA;
+      border: 1px solid rgba(184, 145, 63, 0.45);
+      border-radius: 24px;
+      padding: 24px 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 54px -36px rgba(26, 26, 26, 0.45);
+      background-image: radial-gradient(80% 45% at 50% 0%, rgba(201, 162, 75, 0.14), transparent 70%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (min-width: 820px) {
+      .hero { padding: 40px 44px; }
+      .hero-grid { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 40px; }
+    }
+    .flyer {
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(184, 145, 63, 0.35);
+      box-shadow: 0 18px 40px -24px rgba(26, 26, 26, 0.5);
+      background: #15120f;
+    }
+    .hero-texto {
+      text-align: center;
+    }
+    @media (min-width: 820px) {
+      .hero-texto { text-align: left; }
+    }
+    .antetitulo {
+      margin: 0;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: #8a6a2f;
+    }
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-variant-numeric: lining-nums;
+      margin: 12px 0 0;
+      line-height: 0.96;
+    }
+    .h1-arriba {
+      display: block;
+      font-size: clamp(28px, 8vw, 44px);
+      font-weight: 400;
+      font-style: italic;
+      color: #1a1a1a;
+    }
+    .h1-abajo {
+      display: block;
+      font-size: clamp(32px, 9.5vw, 60px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background-image: linear-gradient(100deg, #7a5a22 0%, #c9a24b 26%, #8a6a2f 48%, #d6b35e 68%, #7a5a22 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sello {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #1a1a1a;
+      color: #f3dfa2;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    /* En teléfonos chicos el sello va en una sola línea (con 0.24em se partía «20 % OFF» a 375 px). */
+    @media (max-width: 430px) {
+      .sello { font-size: 9px; letter-spacing: 0.1em; padding: 8px 14px; }
+    }
+    .descripcion {
+      margin: 16px 0 0;
+      font-size: 15px;
+      color: #4a4a4a;
+      line-height: 1.55;
+    }
+    .aclaracion {
+      margin: 12px 0 0;
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid rgba(184, 145, 63, 0.3);
+      font-size: 13px;
+      font-weight: 500;
+      color: #4a4a4a;
+    }
+
+    /* Botones */
+    .acciones {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 520px) {
+      .acciones { flex-direction: row; flex-wrap: wrap; }
+    }
+    .boton {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      text-align: center;
+      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+    .boton:active { transform: scale(0.98); }
+    .negro { background: #1a1a1a; color: #FDFCFA; box-shadow: 0 12px 28px -14px rgba(26, 26, 26, 0.7); }
+    .negro:hover { background: #000000; }
+    .claro { background: #ffffff; color: #1a1a1a; border: 1px solid #1a1a1a; }
+    .claro:hover { background: #1a1a1a; color: #FDFCFA; }
+
+    /* Asesoras WhatsApp */
+    .asesoras-titulo {
+      margin: 22px 0 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6b6b6b;
+    }
+    .lineas {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 420px) {
+      .lineas { grid-template-columns: 1fr 1fr; }
+    }
+    .wa {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #0e7a3e;
+      color: #ffffff;
+      text-decoration: none;
+      box-shadow: 0 12px 24px -16px rgba(14, 122, 62, 0.85);
+      transition: filter 0.2s ease, transform 0.15s ease;
+    }
+    .wa:hover { filter: brightness(1.08); }
+    .wa:active { transform: scale(0.98); }
+    .wa-datos { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+    .wa-datos strong { font-size: 13.5px; font-weight: 700; }
+    .wa-datos small { font-size: 11.5px; opacity: 0.9; font-variant-numeric: tabular-nums; }
+
+    /* Catálogo en páginas */
+    .catalogo-sec {
+      margin-top: 44px;
+    }
+    .sec-head {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .sec-head p {
+      margin: 0;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: #8a6a2f;
+    }
+    .sec-head h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      margin: 8px 0 0;
+      font-size: clamp(26px, 6vw, 40px);
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+    .sec-head .sub {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: normal;
+      text-transform: none;
+      color: #4a4a4a;
+    }
+
+    .paginas {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    @media (min-width: 900px) {
+      .paginas {
+        grid-template-columns: 1fr 1fr;
+        max-width: 1080px;
+        gap: 24px;
+      }
+    }
+    .pagina {
+      margin: 0;
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(184, 145, 63, 0.25);
+      box-shadow: 0 18px 36px -26px rgba(26, 26, 26, 0.45);
+    }
+    .pagina img {
+      width: 100%;
+      height: auto;
+    }
+    .pagina figcaption {
+      padding: 10px 14px;
+      border-top: 1px solid rgba(26, 26, 26, 0.06);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #8a6a2f;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Cierre */
+    .cierre {
+      margin: 40px auto 0;
+      max-width: 640px;
+      text-align: center;
+      background: #FDFCFA;
+      border: 1px solid rgba(184, 145, 63, 0.35);
+      border-radius: 22px;
+      padding: 26px 18px;
+    }
+    .cierre h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      margin: 0;
+      font-size: 24px;
+      color: #1a1a1a;
+    }
+    .cierre p {
+      margin: 8px 0 18px;
+      font-size: 14px;
+      color: #4a4a4a;
+    }
+    .pie {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #6b6b6b;
+    }
+    .pie a { color: #1a1a1a; font-weight: 600; }
+  </style>
+  <script>
+    // Al terminar las ofertas de diciembre (el 1-ene a las 00:00, hora de Venezuela: PROMO.fin en asistente/src/lib/promo.js)
+    // el enlace viejo lleva al catálogo, como pasó con el de octubre: vercel.json manda aquí /ofertas aunque ya no haya promo.
+    if (Date.now() >= 1798776000000) location.replace('/?categoria=todos#catalogo');
+  </script>
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header class="barra">
+    <div class="barra-in">
+      <a href="/" class="marca" aria-label="Ir al inicio de Dekog Home">
+        <strong>DEKOG</strong>
+        <span>Diseñamos · Construimos · Amoblamos</span>
+      </a>
+      <a href="/" class="volver">← Volver a la web</a>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="hero" aria-labelledby="titulo-ofertas">
+      <div class="hero-grid">
+        <div class="flyer">
+          <picture>
+            <source srcset="/promo/diciembre.webp" type="image/webp">
+            <img src="/promo/diciembre.jpg" width="1080" height="1080" alt="Ofertas de diciembre en Dekog Home: 20 % off en mobiliario en stock">
+          </picture>
+        </div>
+
+        <div class="hero-texto">
+          <p class="antetitulo">Dekog Home · Del 1 al 31 de diciembre</p>
+          <h1 id="titulo-ofertas">
+            <span class="h1-arriba">Ofertas de</span>
+            <span class="h1-abajo">DICIEMBRE</span>
+          </h1>
+          <span class="sello">◆ Solo mobiliario en stock · 20 % OFF ◆</span>
+          <p class="descripcion">
+            <b>20 % de descuento</b> en todas nuestras camas ya fabricadas, disponibles en stock hasta el <b>31 de diciembre</b> o agotar existencia.
+          </p>
+          <p class="aclaracion">No aplica a pedidos personalizados (fabricados desde cero).</p>
+
+          <div class="acciones">
+            <a class="boton negro" href="/promo/mobiliario-en-stock.pdf" download="MOBILIARIO-EN-STOCK-DEKOG.pdf" target="_blank" rel="noopener noreferrer">
+              Descargar el catálogo (PDF)
+            </a>
+            <a class="boton claro" href="/?ofertas#ofertas-stock">
+              Ver piezas por medida
+            </a>
+          </div>
+
+          <p class="asesoras-titulo">Aparta tu pieza con una asesora (50 % de anticipo):</p>
+          <div class="lineas">
+            <a class="wa" href="https://wa.me/584145847791?text=Hola%20Dekog%20%F0%9F%91%8B%20Vi%20el%20cat%C3%A1logo%20de%20ofertas%20de%20diciembre%20y%20me%20interesa%20una%20pieza." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Línea 1, 0414-584 7791">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m5.81 13.97c-.24.68-1.41 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.14-.96-.32-1.65-.62-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.33.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.38 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.14.27.1 1.72.81 2.01.96.29.15.49.22.56.34.07.12.07.7-.17 1.38"/></svg>
+              <span class="wa-datos"><strong>Línea 1</strong><small>0414-584 7791</small></span>
+            </a>
+            <a class="wa" href="https://wa.me/584244006086?text=Hola%20Dekog%20%F0%9F%91%8B%20Vi%20el%20cat%C3%A1logo%20de%20ofertas%20de%20diciembre%20y%20me%20interesa%20una%20pieza." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Línea 2, 0424-400 6086">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m5.81 13.97c-.24.68-1.41 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.14-.96-.32-1.65-.62-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.33.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.38 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.14.27.1 1.72.81 2.01.96.29.15.49.22.56.34.07.12.07.7-.17 1.38"/></svg>
+              <span class="wa-datos"><strong>Línea 2</strong><small>0424-400 6086</small></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalogo-sec" aria-labelledby="titulo-paginas">
+      <div class="sec-head">
+        <p>Catálogo completo · 21 páginas</p>
+        <h2 id="titulo-paginas">Mobiliario en stock</h2>
+        <p class="sub">Desliza para ver todas las piezas disponibles, su medida, color, textil y precio de oferta.</p>
+      </div>
+
+      <div class="paginas">
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-01.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 1 de 21" decoding="async"><figcaption><span>Mobiliario en stock</span><span>1 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-02.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 2 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Individuales</span><span>2 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-03.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 3 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Individuales</span><span>3 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-04.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 4 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Individuales</span><span>4 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-05.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 5 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Matrimoniales</span><span>5 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-06.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 6 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Matrimoniales</span><span>6 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-07.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 7 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Matrimoniales</span><span>7 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-08.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 8 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Matrimoniales</span><span>8 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-09.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 9 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Matrimoniales</span><span>9 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-10.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 10 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Matrimoniales</span><span>10 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-11.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 11 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Matrimoniales</span><span>11 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-12.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 12 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Matrimoniales</span><span>12 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-13.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 13 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Queen</span><span>13 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-14.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 14 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Queen</span><span>14 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-15.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 15 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Queen</span><span>15 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-16.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 16 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Queen</span><span>16 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-17.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 17 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Queen</span><span>17 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-18.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 18 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Queen</span><span>18 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-19.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 19 de 21" loading="lazy" decoding="async"><figcaption><span>Camas Queen</span><span>19 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-20.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 20 de 21" loading="lazy" decoding="async"><figcaption><span>Camas King</span><span>20 / 21</span></figcaption></figure>
+        <figure class="pagina"><img src="/promo/catalogo-ofertas/pagina-21.webp" width="1000" height="1415" alt="Catálogo de ofertas Dekog — página 21 de 21" loading="lazy" decoding="async"><figcaption><span>Camas King</span><span>21 / 21</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section class="cierre" aria-label="Contacto directo con asesoras">
+      <h3>¿Te gustó alguna pieza?</h3>
+      <p>Cada pieza en stock es única. Escríbenos para confirmar disponibilidad y apartarla con el 50 % de anticipo.</p>
+      <div class="lineas">
+        <a class="wa" href="https://wa.me/584145847791?text=Hola%20Dekog%20%F0%9F%91%8B%20Vi%20el%20cat%C3%A1logo%20de%20ofertas%20de%20diciembre%20y%20me%20interesa%20una%20pieza." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Línea 1, 0414-584 7791">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m5.81 13.97c-.24.68-1.41 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.14-.96-.32-1.65-.62-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.33.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.38 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.14.27.1 1.72.81 2.01.96.29.15.49.22.56.34.07.12.07.7-.17 1.38"/></svg>
+          <span class="wa-datos"><strong>Línea 1</strong><small>0414-584 7791</small></span>
+        </a>
+        <a class="wa" href="https://wa.me/584244006086?text=Hola%20Dekog%20%F0%9F%91%8B%20Vi%20el%20cat%C3%A1logo%20de%20ofertas%20de%20diciembre%20y%20me%20interesa%20una%20pieza." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Línea 2, 0424-400 6086">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2m5.81 13.97c-.24.68-1.41 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.14-.96-.32-1.65-.62-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.33.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.38 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.14.27.1 1.72.81 2.01.96.29.15.49.22.56.34.07.12.07.7-.17 1.38"/></svg>
+          <span class="wa-datos"><strong>Línea 2</strong><small>0424-400 6086</small></span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="pie">
+      Showroom CC Vía Veneto, Nivel Roma, Local R17 · Lunes a sábado 9 a. m.–6 p. m. · <a href="/">Ir a dekog.net</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -3,8 +3,19 @@ import { Eye, Plus } from 'lucide-react';
 import Imagen from './Imagen';
 import { PROMO, promoEnFechas } from '../../asistente/src/lib/promo.js';
 
-// Black Friday (26 al 28-nov): la marca dorada en la foto de cada pieza, «hasta -30 %» (30 % en stock, 15 % a pedido).
-const BLACK_FRIDAY = PROMO && PROMO.tipo === 'black-friday' ? PROMO : null;
+// Insignia en la tarjeta del catálogo: solo si hay promo vigente y, cuando `insigniaEnTodas === false`
+// (diciembre), únicamente en los modelos que tienen piezas ya fabricadas en stock.
+function textoInsignia(product) {
+  if (!PROMO || !promoEnFechas(PROMO)) return null;
+  const w = PROMO.web;
+  if (w && w.insigniaEnTodas === false) {
+    const enStock = (PROMO.ofertas || []).some((o) => o.id !== null && o.id === product.id);
+    if (!enStock) return null;
+  }
+  if (w && w.insignia) return w.insignia;
+  if (PROMO.tipo === 'black-friday') return `Black Friday · hasta -${PROMO.stock}%`;
+  return `En stock · -${PROMO.hasta}%`;
+}
 
 /**
  * Tarjeta de producto del catálogo (renovación de 2026): la foto 4:5 con zoom suave y «Vista rápida» al pasar el
@@ -14,6 +25,7 @@ const BLACK_FRIDAY = PROMO && PROMO.tipo === 'black-friday' ? PROMO : null;
 export default function ProductCard({ product, onAdd, onQuickView }) {
   const conMedidas = product.tallas && product.tallas.length > 0;
   const linea = product.subcategoria || product.categoria;
+  const insignia = textoInsignia(product);
   return (
     <article className="group flex h-full flex-col">
       <div
@@ -29,9 +41,9 @@ export default function ProductCard({ product, onAdd, onQuickView }) {
           loading="lazy"
           onLoad={(e) => e.currentTarget.classList.replace('opacity-0', 'opacity-100')}
         />
-        {BLACK_FRIDAY && promoEnFechas(BLACK_FRIDAY) && (
+        {insignia && (
           <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#080706]/90 px-3 py-1.5 text-[8.5px] font-bold uppercase tracking-[0.18em] text-[#f3dfa2] shadow-[0_6px_20px_-8px_rgba(0,0,0,.6)] ring-1 ring-[#d6b46a]/50">
-            Black Friday · hasta -{BLACK_FRIDAY.stock}%
+            {insignia}
           </span>
         )}
         <button
