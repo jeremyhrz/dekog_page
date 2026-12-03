@@ -2,6 +2,7 @@ import React, { Component, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LINEAS_WHATSAPP, lineaWhatsapp, propsWhatsapp } from '../utils/whatsapp';
 import { rutaDesconocida } from '../utils/rutas';
+import { PROMO, promoEnFechas } from '../../asistente/src/lib/promo.js';
 
 /**
  * NoEncontrada — cualquier ruta que la web no tiene (App.jsx → <Route path="*">). Antes la página quedaba en blanco,
@@ -52,14 +53,20 @@ function LineasWhatsapp() {
 export default function NoEncontrada() {
   const { pathname } = useLocation();
   const tipo = rutaDesconocida(pathname);
+  const conPaginaOfertas = Boolean(PROMO && promoEnFechas(PROMO) && PROMO.enlace && /\/ofertas\/?$/.test(PROMO.enlace));
+  const destinoOfertas = conPaginaOfertas ? '/ofertas.html' : CATALOGO;
 
   useEffect(() => {
-    // replace: «atrás» no vuelve a la ruta rota. Las ofertas terminaron (3-nov): su enlace lleva al catálogo.
-    if (tipo === 'ofertas') window.location.replace(CATALOGO);
-  }, [tipo]);
+    // replace: «atrás» no vuelve a la ruta rota. Con promo vigente con página de ofertas lleva a /ofertas.html; si no, al catálogo.
+    if (tipo === 'ofertas') window.location.replace(destinoOfertas);
+  }, [tipo, destinoOfertas]);
 
   if (tipo === 'ofertas') {
-    return (
+    return conPaginaOfertas ? (
+      <Aviso titulo="Catálogo de ofertas" texto="Te estamos llevando al catálogo de ofertas…">
+        <a href="/ofertas.html" className={BOTON_NEGRO}>Ver catálogo de ofertas</a>
+      </Aviso>
+    ) : (
       <Aviso titulo="Nuestro catálogo" texto="Te estamos llevando al catálogo…">
         <a href={CATALOGO} className={BOTON_NEGRO}>Ver el catálogo</a>
       </Aviso>

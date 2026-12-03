@@ -7,13 +7,12 @@ import { EXPO, cx } from '../lib/movimiento';
 import { propsWhatsapp } from '../utils/whatsapp';
 import { PROMO, promoEnFechas } from '../../asistente/src/lib/promo.js';
 
-const BLACK_FRIDAY = PROMO && PROMO.tipo === 'black-friday' ? PROMO : null;
-
 const miles = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 /**
  * Vista rápida de un producto (renovación de 2026): la foto, el nombre en Playfair, las medidas para elegir y el precio
- * de la elegida; «Añadir al carrito» o «Consultar por WhatsApp» con el producto, la medida y el precio ya escritos.
+ * de la elegida; si hay promo vigente (y este modelo tiene piezas en stock), muestra esas piezas y sus precios de oferta;
+ * «Añadir al carrito» o «Consultar por WhatsApp» con el producto, la medida y el precio ya escritos.
  */
 export default function QuickView({ product, onClose, onAdd }) {
   const [selectedTalla, setSelectedTalla] = useState(null);
@@ -34,7 +33,12 @@ export default function QuickView({ product, onClose, onAdd }) {
   if (!product) return null;
 
   const displayPrice = selectedTalla ? selectedTalla.precio : product.precio;
-  const blackFriday = BLACK_FRIDAY && promoEnFechas(BLACK_FRIDAY) ? BLACK_FRIDAY : null;
+  const promoActiva = PROMO && promoEnFechas(PROMO) ? PROMO : null;
+  const esBlackFriday = Boolean(promoActiva && promoActiva.tipo === 'black-friday');
+  const piezasEnStock = promoActiva ? (promoActiva.ofertas || []).filter((o) => o.id !== null && o.id === product.id) : [];
+  const mostrarStockPromo = Boolean(promoActiva && !esBlackFriday && piezasEnStock.length > 0);
+  const notaWhatsappPromo = esBlackFriday ? ' con el Black Friday'
+    : mostrarStockPromo ? ` (${(promoActiva.nombre || 'ofertas en stock').toLowerCase()})` : '';
 
   const handleAdd = () => {
     if (selectedTalla) {
@@ -101,10 +105,36 @@ export default function QuickView({ product, onClose, onAdd }) {
             )}
 
             <p className="mt-6 text-4xl font-black"><span className="mr-1 text-[0.7em] font-light">REF</span>{miles(displayPrice)}</p>
-            {blackFriday && (
+            {esBlackFriday && (
               <div className="mt-4 rounded-2xl bg-white px-4 py-3.5 text-tinta ring-1 ring-[#b8913f]/45">
-                <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#8a6a2f]">Black Friday · {blackFriday.cierre}</p>
-                <p className="mt-1.5 text-[13px] leading-snug"><b className="text-[#8a6a2f]">{blackFriday.personalizado}% off</b> fabricándolo a tu medida · <b className="text-[#8a6a2f]">{blackFriday.stock}% off</b> si está en stock. Una asesora te confirma el precio final.</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#8a6a2f]">Black Friday · {promoActiva.cierre}</p>
+                <p className="mt-1.5 text-[13px] leading-snug"><b className="text-[#8a6a2f]">{promoActiva.personalizado}% off</b> fabricándolo a tu medida · <b className="text-[#8a6a2f]">{promoActiva.stock}% off</b> si está en stock. Una asesora te confirma el precio final.</p>
+              </div>
+            )}
+            {mostrarStockPromo && (
+              <div className="mt-4 rounded-2xl bg-white px-4 py-3.5 text-tinta ring-1 ring-[#b8913f]/45">
+                <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#8a6a2f]">
+                  {promoActiva.nombre || 'En stock'} · {promoActiva.hasta}% off ya fabricadas
+                </p>
+                <ul className="mt-2 space-y-1.5 text-[12.5px] leading-snug text-grafito">
+                  {piezasEnStock.map((o) => {
+                    const detalle = [o.color, o.tela].filter(Boolean).join(' en ');
+                    return (
+                      <li key={o.foto || `${o.medida}-${o.color}-${o.tela}-${o.ahora}`} className="flex flex-wrap items-baseline justify-between gap-x-2">
+                        <span>
+                          <b className="font-semibold text-tinta">{o.medida}</b> · {detalle}{o.nota ? ` (${o.nota})` : ''}
+                        </span>
+                        <span className="whitespace-nowrap tabular-nums">
+                          <s className="mr-1.5 text-[11px] text-grafito/60">REF {miles(o.antes)}</s>
+                          <b className="text-[#8a6a2f]">REF {miles(o.ahora)}</b>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-2 text-[11.5px] leading-snug text-grafito/80">
+                  {promoActiva.web?.aclaracion || 'Solo en estas piezas en stock (a medida sin descuento).'}
+                </p>
               </div>
             )}
             <ul className="mt-6 space-y-2 text-[14px] text-grafito/75">
@@ -120,7 +150,7 @@ export default function QuickView({ product, onClose, onAdd }) {
               <span>Añadir al carrito</span>
             </button>
             <a
-              {...propsWhatsapp(`Hola, me interesa el producto: ${product.nombre}${selectedTalla ? ` (${selectedTalla.nombre})` : ''} (REF ${displayPrice})${blackFriday ? ' con el Black Friday' : ''}`)}
+              {...propsWhatsapp(`Hola, me interesa el producto: ${product.nombre}${selectedTalla ? ` (${selectedTalla.nombre})` : ''} (REF ${displayPrice})${notaWhatsappPromo}`)}
               className="boton boton-linea mt-3 w-full !font-bold !text-xs !tracking-widest"
             >
               <IconoWhatsapp size={16} />

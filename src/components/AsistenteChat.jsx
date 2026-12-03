@@ -34,13 +34,19 @@ const PanelPerezoso = lazy(cargarPanel);
 const precargar = () => { cargarPanel().catch(() => {}); };
 
 // Saludo: una vez por visita, a los 7 s, con un texto según la página (en /contacto no: tiene su formulario). En el
-// inicio y en Home, mientras haya promo (asistente/src/lib/promo.js), la anuncia.
-const BLACK_FRIDAY = PROMO && PROMO.tipo === 'black-friday' && promoEnFechas(PROMO);
+// inicio y en Home, mientras haya promo en sus fechas (asistente/src/lib/promo.js), usa PROMO.web.saludo.
+const PROMO_HOY = PROMO && promoEnFechas(PROMO) ? PROMO : null;
+const BLACK_FRIDAY = PROMO_HOY && PROMO_HOY.tipo === 'black-friday';
+const SALUDO_PROMO = PROMO_HOY?.web?.saludo;
 const SALUDOS = {
-  '/': BLACK_FRIDAY ? `🖤 ¡Es Black Friday en Dekog! ${PROMO.stock} % off en el stock y ${PROMO.personalizado} % en pedidos a tu medida, ¡extendido ${PROMO.hastaCorto}! ¿Te ayudo a elegir?`
-    : PROMO ? `¡Hola! 👋 ${PROMO.titulo} 🏷️ ¿Te ayudo a encontrar la tuya?` : '¡Hola! 👋 ¿Buscas algo para tu espacio? Te ayudo con modelos y precios.',
-  '/home': BLACK_FRIDAY ? `🖤 Black Friday: hasta ${PROMO.stock} % off, extendido ${PROMO.hastaCorto}. Te digo modelos y precios al instante.`
-    : PROMO ? `${PROMO.titulo} 🏷️ Te digo modelos y precios en REF y Bs al instante.` : '¿Sofá, cama o mesa? Te digo modelos y precios en REF y Bs al instante.',
+  '/': SALUDO_PROMO?.['/']
+    ?? (BLACK_FRIDAY ? `🖤 ¡Es Black Friday en Dekog! ${PROMO.stock} % off en el stock y ${PROMO.personalizado} % en pedidos a tu medida, ¡extendido ${PROMO.hastaCorto}! ¿Te ayudo a elegir?`
+      : PROMO_HOY ? `¡Hola! 👋 ${PROMO.titulo} 🏷️ ¿Te ayudo a encontrar la tuya?`
+        : '¡Hola! 👋 ¿Buscas algo para tu espacio? Te ayudo con modelos y precios.'),
+  '/home': SALUDO_PROMO?.['/home']
+    ?? (BLACK_FRIDAY ? `🖤 Black Friday: hasta ${PROMO.stock} % off, extendido ${PROMO.hastaCorto}. Te digo modelos y precios al instante.`
+      : PROMO_HOY ? `${PROMO.titulo} 🏷️ Te digo modelos y precios en REF y Bs al instante.`
+        : '¿Sofá, cama o mesa? Te digo modelos y precios en REF y Bs al instante.'),
   '/arquitectura': '¿Tienes un proyecto en mente? Te ayudo a cotizarlo.',
   '/servicios': '¿Tienes un proyecto en mente? Te ayudo a cotizarlo.',
   '/proyectos': '¿Te gustó algún proyecto? Te ayudo a cotizar el tuyo.',

@@ -22,7 +22,10 @@ configurar({
  * la promo vigente no es de ese tipo; las de «sin promo», cuando hay una; las del Black Friday, fuera de sus fechas. Con
  * el motivo a la vista: así quedan listas para la próxima promo.
  */
-export const SIN_PROMO = !(PROMO && PROMO.tipo === 'stock') && 'sin promoción de piezas en stock vigente (lib/promo.js)';
+// Las pruebas escritas con las piezas y los copetes de la promo de octubre (Toronto a REF 330, la Manila King a 455…):
+// solo con esa promo. Las de diciembre tienen las suyas (SIN_DICIEMBRE).
+export const SIN_PROMO = !(PROMO && PROMO.id === 'stock-2026-10') && 'sin la promo de octubre (lib/promo.js)';
+export const SIN_DICIEMBRE = !(PROMO && PROMO.id === 'stock-2026-12' && promoEnFechas(PROMO)) && 'fuera de las ofertas de diciembre (lib/promo.js)';
 export const CON_PROMO = Boolean(PROMO) && 'hay una promoción vigente (lib/promo.js)';
 export const SIN_BLACK_FRIDAY = !(PROMO && PROMO.tipo === 'black-friday' && promoEnFechas(PROMO)) && 'fuera de las fechas del Black Friday (lib/promo.js)';
 

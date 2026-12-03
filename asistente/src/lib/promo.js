@@ -70,19 +70,66 @@ const STOCK_OCTUBRE = {
 };
 
 /**
+ * Ofertas de diciembre 2026 (la dueña, 2-dic): «lo mismo que el Black Friday, pero 20 % y todo el mes de diciembre»,
+ * SOLO en la mercancía en stock (el PDF «Mobiliario en stock (18)»): los pedidos mandados a hacer desde cero no tienen
+ * descuento. Y el enlace de la promo de octubre, dekog.net/ofertas: una página de la web con el catálogo de ofertas
+ * adentro (public/ofertas.html, con las páginas del PDF). En la portada, la misma sección que el Black Friday
+ * (src/components/PromoPortada.jsx) con los textos de `web`.
+ */
+const DICIEMBRE = {
+  id: 'stock-2026-12',
+  tipo: 'stock',
+  nombre: 'Ofertas de diciembre',
+  titulo: '20 % de descuento en todo nuestro mobiliario en stock',
+  hasta: 20,
+  stock: 20,
+  porcentajes: [20],
+  inicio: VE('2026-12-01T00:00:00'),
+  fin: VE('2027-01-01T00:00:00'), // el 31 de diciembre hasta la medianoche
+  cierre: 'hasta el 31 de diciembre',
+  hastaCorto: 'todo diciembre',
+  dias: 'Del 1 al 31 de diciembre',
+  enlace: 'https://www.dekog.net/ofertas',
+  nombreEnlace: '🏷️ Catálogo de ofertas',
+  boton: 'Ver ofertas',
+  pdf: 'https://www.dekog.net/promo/mobiliario-en-stock.pdf',
+  imagen: 'https://www.dekog.net/promo/diciembre.jpg',
+  imagenWeb: '/promo/diciembre.webp',
+  ofertas: [],
+  copetes: [],
+  // Los textos de la portada, la cinta, las tarjetas y el chat de la web (src/components).
+  web: {
+    ancla: 'ofertas',
+    antetitulo: 'Dekog Home · Todo diciembre',
+    titulo: ['Ofertas de', 'DICIEMBRE'],
+    sello: 'Solo mobiliario en stock',
+    ofertas: [{ porcentaje: 20, rotulo: 'Mobiliario en stock', texto: 'En todas nuestras camas ya fabricadas' }],
+    aclaracion: 'No aplica a pedidos personalizados (fabricados desde cero).',
+    whatsapp: 'Hola, quiero aprovechar las ofertas de diciembre de Dekog 🏷️',
+    cinta: ['Ofertas de diciembre', '20 % OFF en todo el mobiliario en stock', 'Todo diciembre', 'Hasta agotar existencia'],
+    insignia: 'En stock · -20%',
+    insigniaEnTodas: false, // solo en los modelos que tienen piezas en stock
+    saludo: {
+      '/': '🏷️ ¡Ofertas de diciembre en Dekog! 20 % off en nuestro mobiliario en stock, todo el mes. ¿Te ayudo a elegir?',
+      '/home': '🏷️ Diciembre: 20 % off en camas en stock. Te digo modelos y precios al instante.',
+    },
+  },
+};
+
+/**
  * La promo encendida, o null. A MANO y no por la fecha: en un Worker de Cloudflare el reloj no corre mientras se carga el
  * código (Date.now() da 0 fuera de un pedido), así que mirar la fecha aquí la dejaba siempre apagada (26-nov). Las fechas
  * se miran en cada pedido (promoActiva) y en el navegador (promoEnFechas): fuera de ellas no sale ni el mensaje ni la
  * sección. Al terminar, ponerla en null y publicar (el prompt la nombra mientras esté encendida).
  */
 const enFechas = (p, ahora = Date.now()) => ahora >= p.inicio && ahora < p.fin;
-export const PROMO = BLACK_FRIDAY;
+export const PROMO = DICIEMBRE;
 /** ¿Sigue en sus fechas? La portada lo mira cada segundo (la cuenta regresiva) para quitar el Black Friday a tiempo. */
 export const promoEnFechas = (p = PROMO, ahora = Date.now()) => Boolean(p) && enFechas(p, ahora);
 
 /** La promo, o null si no hay (o si la variable PROMO=no del Worker apaga el mensaje y el enlace; las pruebas la usan). */
 export const promoActiva = () => (PROMO && config.PROMO !== 'no' && enFechas(PROMO) ? PROMO : null);
-export { BLACK_FRIDAY, STOCK_OCTUBRE };
+export { BLACK_FRIDAY, STOCK_OCTUBRE, DICIEMBRE };
 
 /*
  * Las piezas del PDF, transcritas una por una el 21-oct-2026. `id`: el modelo en src/data/productos.js (null si no está
@@ -154,7 +201,7 @@ STOCK_OCTUBRE.copetes = COPETES;
  * el PDF la muestra en beige y dice «BEIGE - VENDIDA / GRIS 01 - DISPONIBLE» (queda la gris 01; la foto es la beige).
  * `foto`: public/promo/black-friday/ (sacadas del PDF; dekog_trabajo/promo/stock_bf/preparar.py). Sin copetes.
  */
-const BF = '/promo/black-friday/';
+const BF = '/promo/stock/';
 export const OFERTAS_BLACK_FRIDAY = [
   { id: 32, modelo: 'Máximo', medida: 'Individual', color: 'negro y blanco', tela: 'terciopelo', antes: 520, ahora: 365, foto: `${BF}maximo-individual.webp` },
   { id: null, modelo: 'Zoe', medida: 'Individual', color: 'gris 01', tela: 'terciopelo', antes: 580, ahora: 410, foto: `${BF}zoe-individual.webp` },
@@ -191,6 +238,55 @@ export const OFERTAS_BLACK_FRIDAY = [
   { id: null, modelo: 'Lyon', medida: 'King', color: 'gris', tela: 'veteado', antes: 755, ahora: 530, foto: `${BF}lyon-king.webp` },
 ];
 BLACK_FRIDAY.ofertas = OFERTAS_BLACK_FRIDAY;
+
+/*
+ * Las piezas de diciembre: el PDF «Mobiliario en stock (18)» que mandó la dueña el 2-dic, transcrito pieza por pieza, con
+ * sus precios (el 20 %, redondeado como lo redondea el PDF). Las mismas fotos del Black Friday. Fuera las VENDIDAS
+ * (Toronto individual, Milan, Manila Queen gris 01, Florida crema, Barcelona). La París: la página 16 muestra la beige
+ * (vendida) con «GRIS 01 - DISPONIBLE» y REF 1.100 → 750, y la 17 la gris 01 de REF 930 → 750: es UNA pieza, la gris 01
+ * de la página 17 (en el Black Friday se contó dos veces). La Jana gris 01 sale a 500 y la rosa a 495, como dice el PDF.
+ */
+export const OFERTAS_DICIEMBRE = [
+  ['Máximo', 'Individual', 'negro y blanco', 'terciopelo', 520, 420],
+  ['Zoe', 'Individual', 'gris 01', 'terciopelo', 580, 465],
+  ['Italia', 'Individual', 'beige', 'chenille paño', 480, 385],
+  ['Nube', 'Individual', 'rosa', 'chenille paño', 635, 510],
+  ['Toledo', 'Individual', 'gris 01', 'chenille paño', 735, 590],
+  ['Noa', 'Matrimonial', 'gris 01', 'terciopelo', 720, 580],
+  ['Noa', 'Matrimonial', 'fucsia', 'terciopelo', 720, 580],
+  ['Noa', 'Matrimonial', 'rosa vieja', 'terciopelo', 720, 580],
+  ['Jana', 'Matrimonial', 'gris 01', 'terciopelo', 620, 500],
+  ['Jana', 'Matrimonial', 'rosa viejo', 'terciopelo', 620, 495],
+  ['Aurora', 'Matrimonial', 'gris 01', 'terciopelo', 810, 650],
+  ['Aurora', 'Matrimonial', 'rosa vieja', 'zaga', 810, 650],
+  ['Aurora', 'Matrimonial', 'rosa vieja', 'terciopelo', 980, 785, 'con box individual dúplex'],
+  ['Chicago', 'Matrimonial', 'gris 01', 'chenille paño', 640, 515],
+  ['Hamburgo', 'Matrimonial', 'gris 01', 'terciopelo', 980, 785],
+  ['Hamburgo', 'Matrimonial', 'beige', 'chenille paño', 980, 785],
+  ['Toronto', 'Matrimonial', 'gris', 'sedoso', 495, 395],
+  ['Manila', 'Matrimonial', 'café oscuro', '', 635, 510, 'con box nube'],
+  ['Oslo', 'Matrimonial', 'gris oscuro', 'chenille rasgado', 655, 525],
+  ['Italia', 'Matrimonial', 'gris 01', 'terciopelo', 550, 440],
+  ['Manila', 'Queen', 'gris 02', 'chenille paño', 520, 420],
+  ['Manila', 'Queen', 'gris oscuro', 'lino', 520, 420],
+  ['Hamburgo', 'Queen', 'gris 02', 'chenille paño', 1060, 850],
+  ['Hamburgo', 'Queen', 'gris 01', 'terciopelo', 1060, 850],
+  ['Hamburgo', 'Queen', 'gris azulado', 'marmolizado', 1060, 850],
+  ['Bali', 'Queen', 'beige', 'chenille paño', 990, 790],
+  ['Paris', 'Queen', 'gris 01', 'chenille paño', 930, 750],
+  ['Florida', 'Queen', 'gris', 'veteado', 850, 680],
+  ['Georgia', 'Queen', 'plata', 'cedritos', 665, 535],
+  ['Bruselas', 'King', 'gris azulado', '', 1020, 815],
+  ['Bruselas', 'King', 'crema', 'mirandela', 1020, 815],
+  ['Lyon', 'King', 'gris', 'veteado', 755, 605],
+].map(([modelo, medida, color, tela, antes, ahora, nota]) => {
+  // El id del catálogo y la foto, los de esa misma pieza en el Black Friday (las mismas fotos del PDF).
+  const igual = OFERTAS_BLACK_FRIDAY.find((o) => o.modelo === modelo && o.medida === medida && o.color === color && o.tela === tela
+    && (modelo !== 'Paris' || o.antes === 930));
+  if (!igual) throw new Error(`Pieza de diciembre sin foto: ${modelo} ${medida} ${color}`);
+  return { id: igual.id, modelo, medida, color, tela, antes, ahora, ...(nota ? { nota } : {}), foto: igual.foto };
+});
+DICIEMBRE.ofertas = OFERTAS_DICIEMBRE;
 
 /**
  * Todos los montos REF de la promo: los de antes, los de oferta, el ahorro de cada pieza (el PDF del Black Friday lo dice:
@@ -267,7 +363,7 @@ export function ofertasDelModelo(id, medida = '') {
 }
 
 const linea = (o) => `- ${o.id ? `[${o.id}] ` : ''}${o.modelo} · ${o.medida} · ${describirPiezas([o])}: REF ${o.antes} → REF ${o.ahora}`
-  + `${PROMO?.tipo === 'black-friday' ? ` (ahorra REF ${o.antes - o.ahora})` : ''}`
+  + ` (ahorra REF ${o.antes - o.ahora})`
   + `${o.id ? '' : ' (no está en el CATÁLOGO: solo existe esta pieza; no la pongas en "productos")'}`;
 
 /** La sección PROMOCIÓN VIGENTE del Black Friday. */
@@ -337,39 +433,59 @@ const reglasBlackFriday = (p) => `- Es lo más importante de estos días. Si pre
 export function promoParaPrompt() {
   if (!PROMO) return '';
   if (PROMO.tipo === 'black-friday') return blackFridayParaPrompt(PROMO);
-  return `PROMOCIÓN VIGENTE (catálogo de ofertas «Mobiliario en stock» de Dekog)
-Hay descuentos vigentes: ${PROMO.titulo.toLowerCase()}. Son piezas ya fabricadas, cada una en la medida, el color y la
-tela que se indican, y se venden hasta agotar existencia. Fuera de estas piezas no hay otros descuentos: lo demás se
-fabrica a pedido al precio del CATÁLOGO (otra medida, otro color, otra tela u otro box no llevan el descuento).
-Camas en stock con descuento (precio normal → precio de oferta):
-${OFERTAS.map(linea).join('\n')}
+  return stockParaPrompt(PROMO);
+}
+
+/**
+ * La sección PROMOCIÓN VIGENTE de una promo de stock (octubre y diciembre): SOLO las piezas ya fabricadas de la lista; lo
+ * que se fabrica a pedido va al precio del catálogo. Con las reglas que dejó el Black Friday: el ahorro de cada renglón,
+ * nada de «entrega inmediata», el box solo en las piezas que lo dicen y la tarjeta de la pieza.
+ */
+function stockParaPrompt(p) {
+  const conBox = p.ofertas.filter((o) => o.nota)
+    .map((o) => `${o.modelo} ${o.medida} ${o.color}${o.tela ? ` en ${o.tela}` : ''} (${o.nota})`).join('; ');
+  const fuera = [...new Set(p.ofertas.filter((o) => !o.id).map((o) => o.modelo))].join(', ');
+  const copetes = p.copetes.length ? `
 Copetes (solo el cabecero, sin la base) en stock, a este precio:
-${COPETES.map((c) => `- [${c.id}] ${c.modelo} · ${c.medida} · ${describirPiezas([c])}: REF ${c.precio}`).join('\n')}
+${p.copetes.map((c) => `- [${c.id}] ${c.modelo} · ${c.medida} · ${describirPiezas([c])}: REF ${c.precio}`).join('\n')}` : '';
+  const nombre = p.nombre ?? 'catálogo de ofertas «Mobiliario en stock» de Dekog';
+  return `PROMOCIÓN VIGENTE: ${nombre.toUpperCase()} (${p.titulo}; ${(p.dias ?? p.cierre ?? '').toLowerCase()} o
+  hasta agotar existencia)
+- ${p.hasta} % de descuento en TODO nuestro mobiliario en stock: las piezas ya fabricadas de la lista de abajo, cada una
+  única, en la medida, el color y la tela que se indican. Su precio de oferta ya tiene el descuento.
+- SOLO esas piezas. Los pedidos personalizados (lo que se fabrica a pedido, desde cero: cualquier modelo del CATÁLOGO en
+  otra medida, color, tela o box, y los diseños a la medida) NO tienen descuento: van al precio del CATÁLOGO.
+- Al terminar vuelven los precios normales. Fuera de esta lista no hay piezas en stock ni otros descuentos.
+LAS PIEZAS EN STOCK (${p.ofertas.length} camas; precio normal → precio de oferta, y lo que se ahorra):
+${p.ofertas.map(linea).join('\n')}${copetes}
 Cómo usarla:
-- Si preguntan por promociones, descuentos u ofertas, o piden el catálogo de ofertas: di que SÍ hay descuentos vigentes
-  (${PROMO.titulo.toLowerCase()}) y que en el catálogo de ofertas están todas las piezas con sus fotos y precios; si viene
-  al caso, nombra 2 o 3 ejemplos. El enlace del catálogo de ofertas lo agrega el sistema al final de tu mensaje la
-  primera vez y cuando el cliente lo vuelve a pedir: no lo escribas tú. Si ya está en uno de tus mensajes anteriores y
-  no lo vuelve a pedir, no digas que va abajo ni lo anuncies: dile que es el que le pasaste más arriba. Si lo vuelve a
+- Es lo más importante de este mes. Si preguntan por promociones, descuentos, ofertas, el catálogo de ofertas o por algo
+  en stock, cuéntalo con entusiasmo y elegancia (por ejemplo: «¡y estás de suerte: este mes tenemos ${p.hasta} % de
+  descuento en nuestro mobiliario en stock! ✨»), en una o dos frases, sin repetirlo en cada mensaje: a cada cliente
+  nuevo el sistema ya le manda un mensaje con ella.
+- El catálogo de ofertas (todas las piezas con sus fotos y precios) es un enlace que agrega el sistema al final de tu
+  mensaje la primera vez y cuando el cliente lo vuelve a pedir: no lo escribas tú. Si ya está en uno de tus mensajes
+  anteriores y no lo vuelve a pedir, no digas que va abajo: dile que es el que le pasaste más arriba. Si lo vuelve a
   pedir o no le abre, nómbralo «el catálogo de ofertas» (por ejemplo: «aquí tienes otra vez el catálogo de ofertas 👇»).
 - Si pide ver lo que está en oferta o en stock (por ejemplo, «¿qué camas tienen en oferta?»), no marques vitrina: nombra
-  2 o 3 piezas con su precio de oferta y ponlas en "productos" con su oferta.
-- Si preguntan por un modelo que tiene piezas en oferta, da su precio del catálogo y cuéntale también de la pieza en
-  stock, con su medida, color, tela y precio de oferta (por ejemplo: «y tenemos una Toronto individual en stock, gris en
-  chenille paño, a REF 330 en vez de REF 405»). Si pide una medida que no está en oferta, dile cuáles sí lo están.
-- Para que la tarjeta muestre el precio de oferta, pon el modelo en "productos" con la medida de esa pieza y en "oferta"
-  su precio de oferta (por ejemplo 330). Con un copete es igual: el modelo con la medida del copete y en "oferta" el
-  precio del copete (por ejemplo 455, el de la Manila King), y la tarjeta muestra el precio del copete, no el de la cama
-  completa. En cualquier otro caso, oferta = 0.
-- No calcules cuánto se ahorra ni el porcentaje de cada pieza: da el precio normal y el de oferta.
-- Las piezas en stock van tal cual: no se cambian de tela, color ni box (si quiere otra cosa, es un pedido normal al
-  precio del catálogo). No prometas entrega inmediata ni plazos: el día de la entrega lo coordina una asesora.
-- Si preguntan por copetes o por comprar solo el cabecero, nombra 2 o 3 de los copetes en stock de la lista, con su
-  medida y su precio. El cabecero solo de cualquier otro modelo lo cotiza una asesora.
-- Se venden rápido: si quiere una, ofrécele que una asesora le confirme que sigue disponible y se la aparte (derivar,
-  área home, con la pieza y su precio de oferta en el resumen).
-- No hace falta hablar de la promoción en cada mensaje: a cada cliente nuevo el sistema ya le manda un mensaje con ella.
-  Menciónala cuando venga al caso.`;
+  2 o 3 piezas de la lista que le sirvan (por su medida, si la dijo), cada una con su medida, color, tela, su precio de
+  oferta y el de antes (por ejemplo: «la Hamburgo Queen gris 02 en chenille paño, a REF 850 en vez de REF 1.060:
+  ahorras REF 210»), y ponlas en "productos" con su oferta.
+- Si pregunta por un modelo que tiene piezas en la lista, da su precio del CATÁLOGO a pedido (sin descuento) y cuéntale
+  también de la pieza en stock, con su medida, color, tela y precio de oferta. Si pide una medida que no está en stock,
+  dile cuáles sí lo están.
+- Precios de las piezas: los de la lista, tal cual (el de oferta, el de antes y el ahorro de su renglón, nunca otro
+  número). No calcules otros montos ni porcentajes.
+- Para que la tarjeta muestre la pieza en stock, pon el modelo en "productos" con la medida de esa pieza y en "oferta" su
+  precio de oferta (por ejemplo 850).${fuera ? ` Las piezas sin número entre corchetes (${fuera}) no están en el CATÁLOGO:
+  nómbralas con su precio, pero no las pongas en "productos".` : ''} En cualquier otro caso, oferta = 0.
+- Describe cada pieza SOLO con lo que dice su renglón.${conBox ? ` Las únicas con un box nombrado son: ${conBox}. Ninguna otra
+  lo trae (por ejemplo, las Manila Queen NO traen box nube).` : ''} Las piezas van tal cual: no se cambian de tela,
+  color ni box (si quiere otra cosa, es un pedido personalizado, al precio del catálogo).
+- «Ya fabricada» NO quiere decir entrega inmediata: nunca escribas «entrega inmediata», «lista para entregar» ni «te la
+  llevas hoy»; di que está en stock y que el día de la entrega lo coordina una asesora.
+- Cada pieza es única y se venden rápido: si quiere una, ofrécele que una asesora le confirme que sigue disponible y se
+  la aparte con el 50 % de anticipo (derivar, área home, con «${nombre}», la pieza y su precio de oferta en el resumen).`;
 }
 
 /** El cliente pregunta por ofertas, descuentos o promociones (o pide el catálogo de ofertas). */
@@ -415,6 +531,29 @@ export function textoBlackFriday(p, { formato = false, conEnlace = false } = {})
   ].join('\n');
 }
 
+/**
+ * Una promo de stock en WhatsApp e Instagram: lo primero que recibe cada cliente (como el Black Friday). Con `nombre`
+ * (diciembre) el mensaje del Black Friday con sus cifras; sin él (la de octubre), el de entonces.
+ */
+export function textoDeStock(p, { formato = false, conEnlace = false } = {}) {
+  const n = (t) => (formato ? `*${t}*` : t);
+  const desde = Math.min(...p.ofertas.map((o) => o.ahora));
+  const ahorro = Math.max(...p.ofertas.map((o) => o.antes - o.ahora));
+  return [
+    `🎄✨ ${n(`${p.nombre.toUpperCase()} · DEKOG`)} ✨🎄`,
+    `${n(p.hastaCorto.charAt(0).toUpperCase() + p.hastaCorto.slice(1))}, nuestro mobiliario en stock con descuento.`,
+    '',
+    `🔥 ${n(`${p.hasta} % OFF`)} en todas nuestras camas ya fabricadas`,
+    `🛏️ ${n(`${p.ofertas.length} camas en stock`)}: desde ${n(`REF ${conPuntos(desde)}`)} y ahorros de hasta ${n(`REF ${conPuntos(ahorro)}`)}`,
+    '',
+    `⏳ ${p.cierre.charAt(0).toUpperCase() + p.cierre.slice(1).replace(/\d+ de \w+/, (d) => n(d))} o hasta agotar existencia.`,
+    'No aplica a pedidos personalizados.',
+    '',
+    conEnlace ? `Mira el catálogo de ofertas aquí 👇\n${p.enlace}\n\nEscríbeme el modelo que te enamoró y te ayudo a apartarlo 💛`
+      : `Toca «${p.boton}» para verlas todas con sus fotos, o escríbeme el modelo que te enamoró: te ayudo a apartarlo 💛`,
+  ].join('\n');
+}
+
 /** WhatsApp: la imagen arriba, el texto y el botón «Ver ofertas» (1 mensaje del cupo). */
 export function promoParaWhatsapp(p = promoActiva()) {
   if (p.tipo === 'black-friday') {
@@ -424,6 +563,18 @@ export function promoParaWhatsapp(p = promoActiva()) {
         type: 'cta_url',
         header: { type: 'image', image: { link: p.imagen } },
         body: { text: textoBlackFriday(p, { formato: true }) },
+        footer: { text: `${p.dias} · Dekog Home` },
+        action: { name: 'cta_url', parameters: { display_text: p.boton, url: p.enlace } },
+      },
+    };
+  }
+  if (p.nombre) {
+    return {
+      type: 'interactive',
+      interactive: {
+        type: 'cta_url',
+        header: { type: 'image', image: { link: p.imagen } },
+        body: { text: textoDeStock(p, { formato: true }) },
         footer: { text: `${p.dias} · Dekog Home` },
         action: { name: 'cta_url', parameters: { display_text: p.boton, url: p.enlace } },
       },
@@ -449,6 +600,7 @@ export function promoParaWhatsappSinBoton(p = promoActiva()) {
 /** El texto de la promo con el enlace (Instagram, y el respaldo de WhatsApp). */
 export function textoDeLaPromo(p = promoActiva(), { formato = false } = {}) {
   if (p.tipo === 'black-friday') return textoBlackFriday(p, { formato, conEnlace: true });
+  if (p.nombre) return textoDeStock(p, { formato, conEnlace: true });
   const titulo = formato ? p.titulo.replace(/^Hasta (\d+ %) de descuento/, 'Hasta *$1 de descuento*') : p.titulo;
   return `🏷️ ${formato ? '*¡Tenemos promo!*' : '¡Tenemos promo!'} ${titulo}: camas ya fabricadas, a precio especial (hasta agotar existencia).\n\n`
     + `Mira todas las ofertas aquí 👇\n${p.enlace}\n\n${PIE}`; // el enlace solo en su línea (Instagram, 21-oct)

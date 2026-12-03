@@ -1,33 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-// De promo.js y no de BlackFriday.jsx: esa trae la letra Bodoni y framer-motion, y la cinta está en todas las páginas.
+// De promo.js y no de PromoPortada.jsx: esa trae la letra Playfair cursiva y framer-motion, y la cinta está en todas las páginas.
 import { PROMO, promoEnFechas } from '../../asistente/src/lib/promo.js';
 
-const BLACK_FRIDAY = PROMO && PROMO.tipo === 'black-friday' ? PROMO : null;
-
 /**
- * La cinta del Black Friday encima del menú, en todas las páginas (pedido de la dueña, 27-nov): negra con letras doradas,
- * corre sola (quieta si el teléfono pide menos movimiento) y lleva a la sección del Black Friday (?black-friday, Home.jsx).
+ * La cinta de la promoción encima del menú, en todas las páginas: negra con letras doradas, corre sola (quieta si el
+ * teléfono pide menos movimiento) y lleva a la sección de ofertas en la portada (`/?ofertas`, Home.jsx).
  * Va en el flujo de la página, no fija: al bajar se va con el contenido. El menú es fijo, así que mientras la cinta se ve
  * se pone debajo de ella con --alto-cinta (Navbar.jsx); al bajar, la variable llega a 0 y el menú vuelve arriba. Así no se
- * tapa nada en ninguna página (los altos de cada página se calcularon para el menú, y la cinta empuja todo por igual).
- * Desaparece sola al terminar la promo.
+ * tapa nada en ninguna página. Desaparece sola al terminar la promo.
  */
 export const ALTO_CINTA = 36;
 const ORO = 'linear-gradient(100deg, #c9a24b, #f3dfa2 45%, #d6b46a)';
 
-const frases = (p) => [
-  'Black Friday Dekog',
-  `${p.stock} % OFF en todo el stock`,
-  `${p.personalizado} % OFF en pedidos personalizados`,
-  `¡Extendido ${p.hastaCorto}!`,
-  `${p.ofertas.length} camas en stock`,
-];
+function frasesDe(p) {
+  if (p.web?.cinta?.length) return p.web.cinta;
+  if (p.tipo === 'black-friday') {
+    return [
+      'Black Friday Dekog',
+      `${p.stock} % OFF en todo el stock`,
+      `${p.personalizado} % OFF en pedidos personalizados`,
+      `¡Extendido ${p.hastaCorto}!`,
+      `${p.ofertas.length} camas en stock`,
+    ];
+  }
+  return [p.nombre || p.titulo, `${p.hasta} % OFF en todo el mobiliario en stock`, p.dias || 'Hasta agotar existencia'];
+}
 
-function Tira({ p }) {
+function Tira({ frases }) {
   return (
     <span className="flex shrink-0 items-center">
-      {frases(p).map((f) => (
+      {frases.map((f) => (
         <span key={f} className="flex shrink-0 items-center">
           <span className="whitespace-nowrap px-5">{f}</span>
           <span className="text-[9px] text-[#d6b46a]" aria-hidden="true">◆</span>
@@ -39,6 +42,11 @@ function Tira({ p }) {
 
 function Cinta({ p }) {
   const [vigente, setVigente] = useState(() => promoEnFechas(p));
+  const ancla = p.web?.ancla ?? (p.tipo === 'black-friday' ? 'black-friday' : 'ofertas');
+  const frases = frasesDe(p);
+  const textoQuieto = p.tipo === 'black-friday'
+    ? `Black Friday · ${p.stock} % off · ¡Extendido ${p.hastaCorto}!`
+    : `${p.nombre ?? 'Ofertas'} · ${p.hasta} % off en stock · ${p.hastaCorto ?? 'Solo mobiliario en stock'}`;
 
   // Se apaga sola al terminar (la página puede quedar abierta).
   useEffect(() => {
@@ -66,8 +74,8 @@ function Cinta({ p }) {
 
   if (!vigente) return null;
   return (
-    <Link to="/?black-friday" id="cinta-black-friday"
-      aria-label={`Black Friday Dekog: ${p.stock} % off en todo el stock y ${p.personalizado} % en pedidos personalizados, extendido ${p.hastaCorto}. Ver la colección`}
+    <Link to={`/?${ancla}`} id={`cinta-${ancla}`}
+      aria-label={`${p.nombre ?? p.titulo}: ${p.titulo}. Ver las ofertas`}
       className="group relative z-[51] block overflow-hidden bg-[#080706] text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#f3dfa2] sm:text-[11px]"
       style={{ height: ALTO_CINTA }}>
       <span className="absolute inset-x-0 top-0 h-px opacity-70" style={{ backgroundImage: ORO }} aria-hidden="true" />
@@ -75,16 +83,16 @@ function Cinta({ p }) {
       {/* Corre: dos copias seguidas y la animación «marquee» de index.css (mueve la mitad). Quieta con menos movimiento. */}
       <span className="flex h-full w-max items-center animate-marquee group-hover:[animation-play-state:paused] motion-reduce:hidden"
         style={{ animationDuration: '38s' }} aria-hidden="true">
-        <Tira p={p} />
-        <Tira p={p} />
+        <Tira frases={frases} />
+        <Tira frases={frases} />
       </span>
       <span className="hidden h-full items-center justify-center whitespace-nowrap px-4 motion-reduce:flex" aria-hidden="true">
-        Black Friday · {p.stock} % off · ¡Extendido {p.hastaCorto}!
+        {textoQuieto}
       </span>
     </Link>
   );
 }
 
 export default function BarraBlackFriday() {
-  return BLACK_FRIDAY ? <Cinta p={BLACK_FRIDAY} /> : null;
+  return PROMO && promoEnFechas(PROMO) ? <Cinta p={PROMO} /> : null;
 }

@@ -128,14 +128,14 @@ test('Black Friday: el flyer es JPEG de verdad (1080 x 1080, sin perfil ICC) y s
   assert.equal(BLACK_FRIDAY.imagenWeb, '/promo/black-friday-lunes.webp');
 });
 
-test('Black Friday en la web: la sección de la portada, ?black-friday, la marca de las tarjetas y el chat', () => {
+test('Black Friday en la web: la sección de la portada, ?black-friday, la marca de las tarjetas y el chat', { skip: SIN_BLACK_FRIDAY }, () => {
   const home = String(leer('src/pages/Home.jsx'));
-  assert.ok(home.indexOf('<BlackFriday') > home.indexOf('<HeroSlider') && home.indexOf('<BlackFriday') < home.indexOf('<Catalogo'));
+  assert.ok(home.indexOf('<PromoPortada') > home.indexOf('<HeroSlider') && home.indexOf('<PromoPortada') < home.indexOf('<Catalogo'));
   assert.match(home, /has\('black-friday'\)/);
-  const seccion = String(leer('src/components/BlackFriday.jsx'));
-  assert.match(seccion, /id="black-friday"/);
+  const seccion = String(leer('src/components/PromoPortada.jsx'));
+  assert.match(seccion, /id=\{w\.ancla\}/);
   assert.match(seccion, /promoEnFechas\(promo\)/); // desaparece al terminar
-  assert.match(String(leer('src/components/ProductCard.jsx')), /Black Friday · hasta -\{BLACK_FRIDAY\.stock\}%/);
+  assert.match(String(leer('src/components/ProductCard.jsx')), /Black Friday · hasta -\$\{PROMO\.stock\}%/);
   assert.match(String(leer('src/components/asistente/AsistentePanel.jsx')), /¡Es Black Friday en Dekog!/);
 });
 
@@ -144,14 +144,14 @@ test('La promo no depende de la hora al cargar: en un Worker, Date.now() da 0 fu
   const { execPath } = await import('node:process');
   const promo = new URL('../src/lib/promo.js', import.meta.url).href;
   const r = spawnSync(execPath, ['--input-type=module', '-e', `Date.now = () => 0; const m = await import(${JSON.stringify(promo)}); console.log(m.PROMO ? m.PROMO.id : 'null');`], { encoding: 'utf8' });
-  assert.equal(r.stdout.trim(), 'black-friday-2026', r.stderr);
+  assert.equal(r.stdout.trim(), PROMO.id, r.stderr); // la promo encendida, aunque el reloj diga 1970
 });
 
-test('Al terminar, el asistente deja de nombrar el Black Friday solo, sin desplegar (27-nov)', () => {
+test('Al terminar la promo, el asistente deja de nombrarla solo, sin desplegar (27-nov)', () => {
   for (const canal of ['web', 'whatsapp', 'instagram']) {
-    assert.match(sistemaPara(canal, VE('2026-11-30T23:59:00')), /PROMOCIÓN VIGENTE: BLACK FRIDAY DEKOG/);
-    const despues = sistemaPara(canal, VE('2026-12-01T00:00:00'));
-    assert.doesNotMatch(despues, /black friday|PROMOCIÓN VIGENTE/i, canal);
+    assert.match(sistemaPara(canal, PROMO.fin - 60000), /PROMOCIÓN VIGENTE/);
+    const despues = sistemaPara(canal, PROMO.fin);
+    assert.doesNotMatch(despues, /black friday|PROMOCIÓN VIGENTE|ofertas de diciembre/i, canal);
     assert.match(despues, /por ahora no hay ninguna vigente/);
   }
 });
@@ -160,11 +160,11 @@ test('Con el reloj en 0 al cargar (Worker), lo que se manda a la IA lleva la pro
   const { spawnSync } = await import('node:child_process');
   const { execPath } = await import('node:process');
   const llm = new URL('../src/lib/llm.js', import.meta.url).href;
-  // Se carga con Date.now() en 0 (como en Cloudflare) y se pide «en pleno Black Friday» y «después del cierre».
+  // Se carga con Date.now() en 0 (como en Cloudflare) y se pide en plena promo y después del cierre.
   const codigo = `const real = Date.now; Date.now = () => 0; const m = await import(${JSON.stringify(llm)});
-    Date.now = () => Date.parse('2026-11-28T12:00:00-04:00'); const durante = m.parteFija('whatsapp');
-    Date.now = () => Date.parse('2026-12-01T00:00:01-04:00'); const despues = m.parteFija('whatsapp');
-    console.log(JSON.stringify([durante.includes('BLACK FRIDAY DEKOG'), despues.includes('BLACK FRIDAY DEKOG')]));`;
+    Date.now = () => ${PROMO.inicio + 3600000}; const durante = m.parteFija('whatsapp');
+    Date.now = () => ${PROMO.fin + 1000}; const despues = m.parteFija('whatsapp');
+    console.log(JSON.stringify([durante.includes('PROMOCIÓN VIGENTE: '), despues.includes('PROMOCIÓN VIGENTE: ')]));`;
   const r = spawnSync(execPath, ['--input-type=module', '-e', codigo], { encoding: 'utf8' });
   assert.equal(r.stdout.trim().split('\n').pop(), '[true,false]', r.stderr);
 });

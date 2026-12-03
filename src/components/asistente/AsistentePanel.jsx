@@ -176,6 +176,12 @@ function DatosTarjeta({ p, tasa }) {
 /** La promo vigente (asistente/src/lib/promo.js) debajo de la bienvenida: la misma imagen que mandan WhatsApp e
  * Instagram y el botón al catálogo de ofertas en PDF. Sin promo (PROMO = null), no aparece. */
 function TarjetaPromo() {
+  const vaAOfertas = Boolean(PROMO.enlace && /\/ofertas\/?$/.test(PROMO.enlace));
+  const destino = PROMO.tipo === 'black-friday'
+    ? { href: '/?black-friday' }
+    : vaAOfertas
+      ? { href: '/ofertas' }
+      : { href: PROMO.enlace, target: '_blank', rel: 'noopener noreferrer' };
   return (
     <div className="w-fit max-w-[88%] overflow-hidden rounded-[20px] rounded-tl-md bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.04]">
       <img src={PROMO.imagenWeb} alt={PROMO.titulo} width={720} height={720} loading="lazy" decoding="async"
@@ -188,12 +194,14 @@ function TarjetaPromo() {
           </>
         ) : (
           <>
-            <p className="text-[14.5px] font-semibold leading-snug text-neutral-900 sm:text-[14px]">🏷️ {PROMO.titulo}</p>
-            <p className="mt-1 text-[13px] leading-snug text-neutral-600 sm:text-[12.5px]">Camas ya fabricadas, a precio especial y hasta agotar existencia.</p>
+            <p className="text-[14.5px] font-semibold leading-snug text-neutral-900 sm:text-[14px]">🏷️ {PROMO.nombre ?? PROMO.titulo}</p>
+            <p className="mt-1 text-[13px] leading-snug text-neutral-600 sm:text-[12.5px]">
+              <b className="text-neutral-900">{PROMO.hasta} % off</b> en {PROMO.ofertas?.length ? `${PROMO.ofertas.length} camas en stock` : 'mobiliario en stock'}{PROMO.cierre ? ` (${PROMO.cierre})` : ''}. {PROMO.web?.aclaracion || 'No aplica a pedidos personalizados.'}
+            </p>
           </>
         )}
-        {/* El Black Friday está en esta misma web (la sección de la portada): se abre aquí, no en otra pestaña. */}
-        <a {...(PROMO.tipo === 'black-friday' ? { href: '/?black-friday' } : { href: PROMO.enlace, target: '_blank', rel: 'noopener noreferrer' })}
+        {/* Las rutas de esta misma web (/?black-friday o /ofertas) abren aquí sin otra pestaña. */}
+        <a {...destino}
           className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-black px-4 text-[13.5px] font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2">
           {PROMO.boton}
           <ChevronRight size={16} aria-hidden="true" />
