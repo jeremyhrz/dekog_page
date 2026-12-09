@@ -5,7 +5,8 @@
  * (POST /meta → lib/metaEventos.js, que lo reenvía a Meta con el token). Meta lo cuenta una sola vez, y si el
  * navegador tapa el píxel (bloqueadores, Safari) el del servidor llega igual.
  *
- *   window.dekogMeta(evento, datos, usuario)  → evento: PageView, ViewContent, Contact, Lead o InitiateCheckout.
+ *   window.dekogMeta(evento, datos, usuario)  → evento: PageView, ViewContent, AddToCart, InitiateCheckout, Contact
+ *                                               o Lead.
  *                                               usuario (opcional): { nombre, telefono, email, ciudad } de un
  *                                               formulario; solo viaja al Worker, que lo cifra antes de mandarlo.
  *   Contact: solo, en cada enlace a wa.me que de verdad abre WhatsApp (no en los botones que abren el selector
