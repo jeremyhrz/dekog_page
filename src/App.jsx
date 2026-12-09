@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { pageTransition, animatePresenceConfig } from './utils/animations';
+import { eventoMeta } from './utils/meta';
 
 import { MarcaD } from './components/asistente/LogoDekog';
 
@@ -55,6 +56,11 @@ function AppContent() {
   // Scroll al tope en cada cambio de ruta
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  // Píxel de Meta: una visita por página (también la primera; ver utils/meta.js).
+  useEffect(() => {
+    eventoMeta('PageView');
   }, [location.pathname]);
 
   // Reveal animation observer

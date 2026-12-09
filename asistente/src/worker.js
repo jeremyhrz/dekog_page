@@ -8,8 +8,9 @@
  *                          /instagram/desautorizar y /instagram/borrar-datos
  *   GET  /salud   → comprobación rápida de que está vivo y configurado
  *   GET  /a/<código> → enlace corto a la asesora en Instagram y WhatsApp (lib/enlaces.js; dekog.net/a/* llega aquí)
+ *   POST /meta    → eventos del píxel de Meta, reenviados por la API de conversiones (lib/metaEventos.js)
  *
- * /chat y /datos solo aceptan llamadas desde dekog.net, sus links de prueba de
+ * /chat, /datos y /meta solo aceptan llamadas desde dekog.net, sus links de prueba de
  * Vercel y la web en desarrollo local (CORS). Los webhooks se validan con la
  * firma de Meta. Una tarea semanal renueva el token de Instagram y otra, cada
  * hora, reconecta el webhook de WhatsApp (ver reconectarWebhookWhatsapp).
@@ -19,6 +20,7 @@ import { irAlEnlace } from './lib/enlaces.js';
 import { atenderChat, atenderDatos } from './chat.js';
 import { proveedorActivo } from './lib/llm.js';
 import { hojaConfigurada } from './lib/hoja.js';
+import { atenderEventoMeta, metaConfigurado } from './lib/metaEventos.js';
 import { whatsappGet, whatsappPost, cupoMensual, diagnosticoWhatsapp, reconectarWebhookWhatsapp } from './canales/whatsapp.js';
 import {
   instagramGet, instagramPost, instagramConectar, instagramDesautorizar, instagramBorrarDatos, renovarTokenInstagram,
@@ -105,13 +107,15 @@ async function atender(request, env, ctx, url, origen, cors) {
         && (env.IG_APP_SECRET || env.META_APP_SECRET) && env.IG_VERIFY_TOKEN),
       // false = conectado pero sin contestar (IG_ASISTENTE = "0" en wrangler.toml).
       instagram_asistente: asistenteInstagramActivo(),
+      // El píxel de Meta y su token de la API de conversiones (lib/metaEventos.js).
+      meta: metaConfigurado(),
     }, 200, cors);
   }
 
-  const rutas = { '/chat': atenderChat, '/datos': atenderDatos };
+  const rutas = { '/chat': atenderChat, '/datos': atenderDatos, '/meta': atenderEventoMeta };
   const ruta = rutas[url.pathname];
   if (!ruta) return json({ error: 'No encontrado' }, 404, cors);
-  if (request.method === 'POST') {
+  if (request.method === 'POST' && url.pathname !== '/meta') {
     reconectarSiHaceFalta(env, ctx, url.origin, await env.CONVERSACIONES?.get('wa:webhook:ultima').catch(() => null));
   }
   if (request.method !== 'POST') return json({ error: 'Usa POST' }, 405, cors);
@@ -130,7 +134,10 @@ async function atender(request, env, ctx, url, origen, cors) {
   } catch {
     return json({ error: 'JSON inválido' }, 400, cors);
   }
-  const { status, datos } = await ruta(cuerpo, request.headers.get('CF-Connecting-IP') ?? '', env);
+  const { status, datos } = await ruta(cuerpo, request.headers.get('CF-Connecting-IP') ?? '', env, {
+    agente: request.headers.get('User-Agent') ?? '',
+    ctx,
+  });
   return json(datos, status, cors);
 }
 
