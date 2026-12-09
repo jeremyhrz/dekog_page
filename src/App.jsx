@@ -80,6 +80,14 @@ function AppContent() {
 
   // ── Handlers ──────────────────────────────────────────────────────────────
   const add = (p) => {
+    // Píxel de Meta: agregó al carrito (desde la tarjeta o la vista rápida). El id es el del modelo, como en
+    // ViewContent: la medida va en el nombre.
+    eventoMeta('AddToCart', {
+      content_ids: [String(p.id).split('-')[0]],
+      content_name: p.nombre,
+      content_category: p.categoria,
+      value: p.precio,
+    });
     setCarrito(prev => {
       const existe = prev.find(x => x.id === p.id);
       return existe

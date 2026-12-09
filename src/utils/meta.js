@@ -2,7 +2,7 @@
 // con el mismo id para que Meta los cuente una vez. Antes de que cargue, el stub de index.html los guarda en cola.
 // Fuera de dekog.net (localhost, links de prueba de Vercel) no sale nada. Nunca rompe la página.
 
-/** evento: PageView, ViewContent, Contact, Lead o InitiateCheckout. usuario: { nombre, telefono, email, ciudad }. */
+/** evento: PageView, ViewContent, AddToCart, InitiateCheckout, Contact o Lead. usuario: { nombre, telefono, email, ciudad }. */
 export function eventoMeta(evento, datos, usuario) {
   try {
     if (typeof window !== 'undefined' && typeof window.dekogMeta === 'function') window.dekogMeta(evento, datos, usuario);

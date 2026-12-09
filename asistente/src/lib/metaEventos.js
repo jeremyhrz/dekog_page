@@ -13,7 +13,7 @@
  */
 import { config } from './config.js';
 
-export const EVENTOS_META = ['PageView', 'ViewContent', 'Contact', 'Lead', 'InitiateCheckout'];
+export const EVENTOS_META = ['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout', 'Contact', 'Lead'];
 const SITIO = /^https:\/\/(www\.)?dekog\.net(\/|\?|#|$)/;
 
 export const metaConfigurado = () => Boolean(config.META_PIXEL_ID && config.META_CAPI_TOKEN);

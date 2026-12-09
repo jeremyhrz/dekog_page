@@ -93,6 +93,7 @@ test('Meta: rechaza lo que no viene de dekog.net, eventos desconocidos, ids raro
   assert.equal(await armarEvento({ ...BASE, id: 'a b<script>' }, CLIENTE), null);
   assert.equal(await armarEvento(BASE, { ip: '', agente: 'x' }), null);
   assert.ok(await armarEvento({ ...BASE, url: 'https://dekog.net/ofertas?fbclid=1' }, CLIENTE));
+  assert.equal((await armarEvento({ ...BASE, evento: 'AddToCart', datos: { value: 550 } }, CLIENTE)).custom_data.value, 550);
   // Galletas mal formadas y montos absurdos se descartan sin tumbar el evento.
   const e = await armarEvento({ ...BASE, fbp: 'cualquier cosa', datos: { value: -5, content_ids: 'no' } }, CLIENTE);
   assert.equal(e.user_data.fbp, undefined);
@@ -183,6 +184,7 @@ test('Meta: la web carga el píxel en la portada, /ofertas y /links, y avisa en 
   assert.match(leer('src/App.jsx'), /eventoMeta\('PageView'\)/);
   assert.match(leer('src/components/QuickView.jsx'), /eventoMeta\('ViewContent'/);
   assert.match(leer('src/components/Cart.jsx'), /eventoMeta\('InitiateCheckout'/);
+  assert.match(leer('src/App.jsx'), /eventoMeta\('AddToCart'/);
   assert.match(leer('src/pages/Contacto.jsx'), /eventoMeta\('Lead'/);
   assert.match(leer('src/components/asistente/AsistentePanel.jsx'), /j\.whatsapp && !j\.emergencia\) leadUnaVez/);
   assert.match(leer('public/privacidad.html'), /Píxel de Meta y publicidad/);
