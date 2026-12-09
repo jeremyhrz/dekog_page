@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin, Clock, MessageCircle, Send, CheckCircle, Instagram, Facebook, ArrowRight } from 'lucide-react';
 import Imagen from '../components/Imagen';
 import { elegirWhatsapp, propsWhatsapp } from '../utils/whatsapp';
+import { eventoMeta } from '../utils/meta';
 
 export default function Contacto() {
   const [formData, setFormData] = useState({
@@ -35,6 +36,9 @@ export default function Contacto() {
       `Tipo de proyecto: ${formData.tipoProyecto}`,
       `Mensaje: ${formData.mensaje}`,
     ].join('\n');
+    // Píxel de Meta: un cliente dejó sus datos (salen cifrados hacia Meta; ver public/meta.js).
+    eventoMeta('Lead', { content_name: 'Formulario de contacto', content_category: formData.tipoProyecto },
+      { nombre: formData.nombre, email: formData.email, telefono: formData.telefono });
     elegirWhatsapp(texto);
     setIsSubmitted(true);
     setFormData({

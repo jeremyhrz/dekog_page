@@ -6,6 +6,7 @@
 #   Hoja:       HOJA_URL, HOJA_SECRETO
 #   WhatsApp:   WA_TOKEN, WA_APP_SECRET, WA_VERIFY_TOKEN
 #   Instagram:  IG_TOKEN, IG_APP_SECRET, IG_VERIFY_TOKEN
+#   Meta:       META_CAPI_TOKEN (API de conversiones del píxel; lib/metaEventos.js)
 name = "dekog-asistente"
 main = "src/worker.js"
 compatibility_date = "2026-09-01"
@@ -30,6 +31,9 @@ ENLACE_CORTO_BASE = "https://www.dekog.net"
 # El asistente en Instagram: "0" = apagado (29-oct, pedido de la dueña: solo las asesoras contestan allí). Sigue
 # conectado y con el token al día; "1" y desplegar lo enciende otra vez. WhatsApp y el chat de la web no dependen de esto.
 IG_ASISTENTE = "0"
+# El píxel de Meta de Dekog (el mismo de public/meta.js). Con el secreto META_CAPI_TOKEN, POST /meta reenvía a Meta los
+# eventos de la web por la API de conversiones.
+META_PIXEL_ID = "1819273525859094"
 
 # Cada lunes 9:00 UTC renueva el token de 60 días de Instagram; a los 7 minutos de cada hora reconecta el webhook
 # de WhatsApp (el 9-oct Meta dejó de entregar mensajes durante horas y esto lo destrabó); cada 15 minutos pide sus datos

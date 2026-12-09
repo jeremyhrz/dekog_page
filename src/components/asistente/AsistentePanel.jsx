@@ -8,6 +8,7 @@ import { LINEAS_WHATSAPP, lineaWhatsapp, propsWhatsapp, textoDeEnlace } from '..
 import { NOTA_FOTO, saludoInicial } from '../../../asistente/src/lib/negocio.js';
 import { PROMO, promoEnFechas } from '../../../asistente/src/lib/promo.js';
 import { ErrorDelAsistente, pedirAlAsistente } from './red';
+import { leadUnaVez } from '../../utils/meta';
 import './asistente.css';
 
 /**
@@ -700,6 +701,9 @@ export default function AsistentePanel({ abierto, onCerrar, pantallaCompleta, ma
       const j = await pedirAlAsistente(`${API}/chat`, { mensajes: paraLaIa(conversacionActual), saludado: true, imagen }, {
         valida: (d) => typeof d.respuesta === 'string',
       });
+      // Píxel de Meta: el asistente pasó al cliente a una asesora (un Lead por conversación; no cuando el asistente
+      // falló y solo muestra las asesoras de respaldo).
+      if (j.whatsapp && !j.emergencia) leadUnaVez(conversacion, { content_name: 'Asistente web', content_category: j.interes || undefined });
       // Si pidió ver una categoría llega `vitrina`: hasta 10 tarjetas, el enlace al catálogo filtrado y la nota.
       const tarjetas = j.vitrina?.productos ?? j.productos ?? [];
       // Si son exactamente las mismas tarjetas que la última vez (mismo modelo, medida, box, tela, puff y
@@ -755,6 +759,9 @@ export default function AsistentePanel({ abierto, onCerrar, pantallaCompleta, ma
         ? e.message
         : 'No pudimos guardar tus datos. Escríbenos por WhatsApp.';
     }
+    // Píxel de Meta: dejó sus datos (un Lead por conversación; salen cifrados hacia Meta).
+    leadUnaVez(conversacion, { content_name: 'Formulario del asistente web', content_category: interes || undefined },
+      { nombre: datos.nombre, telefono: datos.telefono, ciudad: datos.ciudad });
     setRegistrado(true);
     setFormularioAbierto(false);
     try { sessionStorage.setItem(`${CLAVE}-registrado`, '1'); } catch { /* modo privado */ }

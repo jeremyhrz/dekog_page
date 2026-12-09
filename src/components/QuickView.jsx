@@ -5,6 +5,7 @@ import Imagen from './Imagen';
 import { IconoWhatsapp } from './asistente/comun';
 import { EXPO, cx } from '../lib/movimiento';
 import { propsWhatsapp } from '../utils/whatsapp';
+import { eventoMeta } from '../utils/meta';
 import { PROMO, promoEnFechas } from '../../asistente/src/lib/promo.js';
 
 const miles = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -29,6 +30,17 @@ export default function QuickView({ product, onClose, onAdd }) {
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
   }, [product, onClose]);
+
+  // Píxel de Meta: el cliente abrió este producto (con su precio desde, en REF).
+  useEffect(() => {
+    if (!product) return;
+    eventoMeta('ViewContent', {
+      content_ids: [String(product.id)],
+      content_name: product.nombre,
+      content_category: product.categoria,
+      value: product.precio,
+    });
+  }, [product?.id]);
 
   if (!product) return null;
 

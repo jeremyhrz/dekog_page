@@ -2,6 +2,7 @@ import React from 'react';
 import { X, Trash2, Plus, Minus, ShoppingCart } from 'lucide-react';
 import Imagen from './Imagen';
 import { elegirWhatsapp } from '../utils/whatsapp';
+import { eventoMeta } from '../utils/meta';
 
 export default function Cart({ carrito, setCarrito, abierto, setAbierto }) {
   const total = carrito.reduce((s, p) => s + (p.precio * p.cant), 0);
@@ -19,6 +20,12 @@ export default function Cart({ carrito, setCarrito, abierto, setAbierto }) {
   const sendWA = () => {
     const items = carrito.map(p => `• ${p.cant}x ${p.nombre} (REF ${p.precio} c/u)`).join('\n');
     const mensaje = `¡Hola Dekog Home! 👋\n\nQuiero solicitar información sobre estos productos:\n\n${items}\n\n*Total estimado: REF ${total}*\n\n¿Podrían confirmarme disponibilidad? Gracias.`;
+    // Píxel de Meta: el cliente mandó a pedir el carrito (el toque a la línea de WhatsApp cuenta aparte, como Contact).
+    eventoMeta('InitiateCheckout', {
+      content_ids: carrito.map((p) => String(p.id)),
+      value: total,
+      num_items: carrito.reduce((s, p) => s + p.cant, 0),
+    });
     elegirWhatsapp(mensaje);
   };
 
